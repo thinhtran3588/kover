@@ -1,6 +1,5 @@
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:kover/utils/constants/kover_icons.dart';
-import 'package:kover/widgets/util/breakpoint_builder.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -67,40 +66,27 @@ class NavigatorContainer extends ConsumerWidget {
       navigationShell.goBranch(index, initialLocation: true);
     }
 
-    return BreakpointBuilder(
-      compactBuilder: (context) {
-        return _CompactNavigationShell(
-          navigationShell: navigationShell,
-          selectedIndex: selectedIndex,
-          onDestinationSelected: onDestinationSelected,
-        );
-      },
-      // Landscape phones and car screens get the side rail too.
-      mediumBuilder: (context) {
-        return _ExpandedNavigationLayout(
-          key: const ValueKey('expanded_navigation_layout'),
-          navigationShell: navigationShell,
-          selectedIndex: selectedIndex,
-          onDestinationSelected: onDestinationSelected,
-        );
-      },
-      expandedBuilder: (context) {
-        return _ExpandedNavigationLayout(
-          key: const ValueKey('expanded_navigation_layout'),
-          navigationShell: navigationShell,
-          selectedIndex: selectedIndex,
-          onDestinationSelected: onDestinationSelected,
-        );
-      },
-      largestBuilder: (context) {
-        return _ExpandedNavigationLayout(
-          key: const ValueKey('largest_navigation_layout'),
-          navigationShell: navigationShell,
-          selectedIndex: selectedIndex,
-          onDestinationSelected: onDestinationSelected,
-          startExtended: true,
-        );
-      },
+    // The side rail is only used in landscape on short screens (phones and
+    // short tablets), where a bottom bar would eat too much vertical space.
+    // Everything else, including portrait tablets and desktops, gets the
+    // bottom navigation bar.
+    final size = MediaQuery.sizeOf(context);
+    final useRail =
+        size.width > size.height && size.height < LayoutBreakpoints.shortHeight;
+
+    if (useRail) {
+      return _ExpandedNavigationLayout(
+        key: const ValueKey('expanded_navigation_layout'),
+        navigationShell: navigationShell,
+        selectedIndex: selectedIndex,
+        onDestinationSelected: onDestinationSelected,
+      );
+    }
+
+    return _CompactNavigationShell(
+      navigationShell: navigationShell,
+      selectedIndex: selectedIndex,
+      onDestinationSelected: onDestinationSelected,
     );
   }
 }
@@ -139,28 +125,38 @@ class _CompactNavigationShell extends ConsumerWidget {
             child: Async(
               asyncValue: theme,
               data: (theme) {
-                return Card(
-                  margin: EdgeInsets.zero,
-                  clipBehavior: .hardEdge,
-                  shape: RoundedRectangleBorder(
-                    side: theme.outlined
-                        ? BorderSide(
-                            color: Theme.of(context).colorScheme.outline,
-                            width: 2.0,
-                          )
-                        : BorderSide.none,
-                    borderRadius: BorderRadius.circular(24.0),
-                  ),
-                  child: NavigationBar(
-                    selectedIndex: selectedIndex,
-                    onDestinationSelected: onDestinationSelected,
-                    destinations: [
-                      for (final destination in _Destination.values)
-                        NavigationDestination(
-                          icon: Icon(destination.icon),
-                          label: destination.getLabel(l),
-                        ),
-                    ],
+                // Keep the floating bar a comfortable size on wide screens.
+                return Align(
+                  alignment: .bottomCenter,
+                  heightFactor: 1.0,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: LayoutBreakpoints.compact,
+                    ),
+                    child: Card(
+                      margin: EdgeInsets.zero,
+                      clipBehavior: .hardEdge,
+                      shape: RoundedRectangleBorder(
+                        side: theme.outlined
+                            ? BorderSide(
+                                color: Theme.of(context).colorScheme.outline,
+                                width: 2.0,
+                              )
+                            : BorderSide.none,
+                        borderRadius: BorderRadius.circular(24.0),
+                      ),
+                      child: NavigationBar(
+                        selectedIndex: selectedIndex,
+                        onDestinationSelected: onDestinationSelected,
+                        destinations: [
+                          for (final destination in _Destination.values)
+                            NavigationDestination(
+                              icon: Icon(destination.icon),
+                              label: destination.getLabel(l),
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
                 );
               },
@@ -176,19 +172,17 @@ class _ExpandedNavigationLayout extends HookWidget {
   final StatefulNavigationShell navigationShell;
   final int selectedIndex;
   final void Function(int) onDestinationSelected;
-  final bool startExtended;
 
   const new({
     super.key,
     required this.navigationShell,
     required this.selectedIndex,
     required this.onDestinationSelected,
-    this.startExtended = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final extended = useState(startExtended);
+    final extended = useState(false);
 
     return Scaffold(
       body: Row(
