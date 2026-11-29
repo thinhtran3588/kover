@@ -8,6 +8,7 @@ import 'package:kover/riverpod/providers/router.dart';
 import 'package:kover/riverpod/repository/local_library_repository.dart';
 import 'package:kover/utils/constants/kover_icons.dart';
 import 'package:kover/utils/constants/layout_constants.dart';
+import 'package:kover/widgets/glass/glass_dialog.dart';
 import 'package:kover/widgets/cards/cover_card.dart';
 import 'package:kover/widgets/cards/cover_image.dart';
 import 'package:kover/widgets/context_menu/actions_menu.dart';
@@ -54,7 +55,7 @@ class LocalBookCard extends ConsumerWidget {
         MenuItem(
           label: Text(l.bookInfo),
           icon: const Icon(KoverIcons.info),
-          onSelected: (_) => showBookInfoSheet(context, book),
+          onSelected: (_) => showBookInfoSheet(context, ref, book),
         ),
         MenuItem(
           label: Text(l.deleteBook),
@@ -117,9 +118,9 @@ class LocalBookCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final messenger = ScaffoldMessenger.of(context);
 
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showGlassDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassDialog(
         title: Text(l.deleteBook),
         content: Text(l.deleteBookConfirm(book.title)),
         actions: [

@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,20 +72,19 @@ class CoverCard extends ConsumerWidget {
                       child: Padding(
                         padding: LayoutConstants.smallEdgeInsets,
                         child: actionDisabled
-                            ? ClipRRect(
-                                borderRadius: BorderRadius.circular(50),
-                                child: BackdropFilter(
-                                  filter: ImageFilter.blur(
-                                    sigmaX: 10,
-                                    sigmaY: 10,
+                            ? DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.surfaceContainer,
+                                  borderRadius: BorderRadius.circular(50),
+                                ),
+                                child: FilledButton.icon(
+                                  icon: actionDisabledIcon,
+                                  label: FittedBox(
+                                    child: Text(effectiveLabel),
                                   ),
-                                  child: FilledButton.icon(
-                                    icon: actionDisabledIcon,
-                                    label: FittedBox(
-                                      child: Text(effectiveLabel),
-                                    ),
-                                    onPressed: null,
-                                  ),
+                                  onPressed: null,
                                 ),
                               )
                             : FilledButton.icon(

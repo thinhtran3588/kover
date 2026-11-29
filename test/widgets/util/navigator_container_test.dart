@@ -92,6 +92,17 @@ void main() {
       expect(width, lessThanOrEqualTo(600));
     });
 
+    testWidgets('the side rail only shows the destinations', (tester) async {
+      await pumpShell(tester, const Size(844, 390));
+      expect(
+        find.descendant(
+          of: find.byType(NavigationRail),
+          matching: find.byType(IconButton),
+        ),
+        findsNothing,
+      );
+    });
+
     testWidgets('switches when rotating a phone', (tester) async {
       await pumpShell(tester, const Size(390, 844));
       expectRail(tester, rail: false);

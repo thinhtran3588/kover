@@ -1,9 +1,11 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:kover/riverpod/repository/storage_repository.dart';
 import 'package:kover/utils/instant_transition_builder.dart';
 import 'package:kover/utils/constants/layout_constants.dart';
 import 'package:kover/utils/logging.dart';
+import 'package:kover/widgets/glass/glass_route_group.dart';
 import 'package:kover/utils/theme.dart';
 import 'package:riverpod_annotation/experimental/json_persist.dart';
 import 'package:riverpod_annotation/experimental/persist.dart';
@@ -31,18 +33,25 @@ final _darkBorderSide = BorderSide(
   width: 2.0,
 );
 
-final _cardTheme = const CardThemeData(elevation: 0);
+const _cardRadius = 20.0;
+
+final _cardTheme = const CardThemeData(
+  elevation: 0,
+  shape: RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(_cardRadius)),
+  ),
+);
 final _outlinedLightCardTheme = _cardTheme.copyWith(
   shape: RoundedRectangleBorder(
     side: _lightBorderSide,
-    borderRadius: BorderRadius.circular(12.0),
+    borderRadius: BorderRadius.circular(_cardRadius),
   ),
 );
 
 final _outlinedDarkCardTheme = _cardTheme.copyWith(
   shape: RoundedRectangleBorder(
     side: _darkBorderSide,
-    borderRadius: BorderRadius.circular(12.0),
+    borderRadius: BorderRadius.circular(_cardRadius),
   ),
 );
 
@@ -52,27 +61,151 @@ final _progressIndicatorTheme = const ProgressIndicatorThemeData(
 
 final _navigationBarTheme = const NavigationBarThemeData(
   height: 64.0,
+  backgroundColor: Colors.transparent,
+  elevation: 0,
+  surfaceTintColor: Colors.transparent,
   labelBehavior: .alwaysHide,
 );
 
-final _segmentedButtonTheme = SegmentedButtonThemeData(
-  style: SegmentedButton.styleFrom(
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(
-        LayoutConstants.smallerBorderRadius,
+/// The liquid glass look shared by every theme: rounded capsule controls and
+/// translucent floating surfaces. [translucent] is off for the outlined and
+/// black themes and when transparency is reduced, which makes them opaque.
+ThemeData _liquid(
+  ThemeData base, {
+  required bool translucent,
+  bool outlined = false,
+}) {
+  final colors = base.colorScheme;
+  final surface = translucent
+      ? colors.surfaceContainerHigh.withValues(alpha: 0.92)
+      : colors.surfaceContainerHigh;
+  final scrim = colors.scrim.withValues(alpha: 0.3);
+  const smaller = BorderRadius.all(
+    Radius.circular(LayoutConstants.smallerBorderRadius),
+  );
+  const menuRadius = BorderRadius.all(
+    Radius.circular(LayoutConstants.mediumBorderRadius),
+  );
+  final menuShape = RoundedRectangleBorder(
+    borderRadius: menuRadius,
+    side: outlined ? BorderSide(color: colors.outline) : BorderSide.none,
+  );
+  final fieldBorder = OutlineInputBorder(
+    borderRadius: smaller,
+    borderSide: BorderSide(color: colors.outlineVariant),
+  );
+
+  return base.copyWith(
+    chipTheme: const ChipThemeData(shape: StadiumBorder()),
+    inputDecorationTheme: InputDecorationTheme(
+      border: fieldBorder,
+      enabledBorder: fieldBorder,
+      focusedBorder: OutlineInputBorder(
+        borderRadius: smaller,
+        borderSide: BorderSide(color: colors.primary, width: 2.0),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: smaller,
+        borderSide: BorderSide(color: colors.error),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: smaller,
+        borderSide: BorderSide(color: colors.error, width: 2.0),
+      ),
+      isDense: true,
+    ),
+    searchBarTheme: const SearchBarThemeData(
+      elevation: WidgetStatePropertyAll(0),
+      shape: WidgetStatePropertyAll(StadiumBorder()),
+    ),
+    tabBarTheme: TabBarThemeData(
+      indicatorSize: .tab,
+      dividerHeight: 0,
+      // Clip the tap ripple to the same capsule as the indicator.
+      splashBorderRadius: const BorderRadius.all(Radius.circular(100)),
+      indicatorColor: colors.secondaryContainer,
+      labelColor: colors.onSecondaryContainer,
+      indicator: ShapeDecoration(
+        color: colors.secondaryContainer,
+        shape: const StadiumBorder(),
       ),
     ),
-  ),
-);
-
-final _inputDecorationTheme = const InputDecorationTheme(
-  border: OutlineInputBorder(
-    borderRadius: BorderRadius.all(
-      Radius.circular(LayoutConstants.smallerBorderRadius),
+    appBarTheme: AppBarThemeData(
+      // A transparent bar can't infer status bar icon brightness.
+      systemOverlayStyle:
+          (base.brightness == Brightness.dark
+                  ? SystemUiOverlayStyle.light
+                  : SystemUiOverlayStyle.dark)
+              .copyWith(statusBarColor: Colors.transparent),
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
     ),
-  ),
-  isDense: true,
-);
+    dialogTheme: DialogThemeData(
+      backgroundColor: surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      barrierColor: scrim,
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      modalElevation: 0,
+      modalBarrierColor: scrim,
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      shape: menuShape,
+    ),
+    menuTheme: MenuThemeData(
+      style: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(surface),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+        elevation: const WidgetStatePropertyAll(0),
+        shape: WidgetStatePropertyAll(menuShape),
+      ),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: .floating,
+      backgroundColor: translucent
+          ? colors.inverseSurface.withValues(alpha: 0.9)
+          : colors.inverseSurface,
+      elevation: 0,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(_cardRadius)),
+      ),
+    ),
+    tooltipTheme: TooltipThemeData(
+      decoration: BoxDecoration(
+        color: translucent
+            ? colors.inverseSurface.withValues(alpha: 0.9)
+            : colors.inverseSurface,
+        borderRadius: smaller,
+      ),
+    ),
+    listTileTheme: const ListTileThemeData(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(
+          Radius.circular(LayoutConstants.smallBorderRadius),
+        ),
+      ),
+    ),
+    navigationRailTheme: const NavigationRailThemeData(
+      backgroundColor: Colors.transparent,
+    ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      shape: StadiumBorder(),
+      elevation: 0,
+      focusElevation: 0,
+      hoverElevation: 0,
+      highlightElevation: 0,
+    ),
+  );
+}
 
 final _reduceAnimationsPageTransitionsTheme = PageTransitionsTheme(
   builders: {
@@ -95,6 +228,7 @@ sealed class ThemeModel with _$ThemeModel {
     @Default(KoverThemeMode.system) KoverThemeMode mode,
     @Default(false) bool outlined,
     @Default(false) bool reduceAnimations,
+    @Default(false) bool reduceTransparency,
   }) = _ThemeModel;
 
   factory ThemeModel.fromJson(Map<String, Object?> json) =>
@@ -126,22 +260,30 @@ sealed class ThemeModel with _$ThemeModel {
     ),
     progressIndicatorTheme: _progressIndicatorTheme,
     navigationBarTheme: _navigationBarTheme,
-    segmentedButtonTheme: _segmentedButtonTheme,
-    inputDecorationTheme: _inputDecorationTheme,
   );
 
   ThemeData get _outlinedLightTheme => _lightTheme.copyWith(
     cardTheme: _outlinedLightCardTheme,
   );
 
-  ThemeData get lightTheme {
-    final theme = outlined ? _outlinedLightTheme : _lightTheme;
-    return reduceAnimations
-        ? theme.copyWith(
-            pageTransitionsTheme: _reduceAnimationsPageTransitionsTheme,
-          )
-        : theme;
+  /// Applies the liquid glass look and the glass page transitions to [theme].
+  ThemeData _finish(ThemeData theme, {bool black = false}) {
+    final liquid = _liquid(
+      theme,
+      translucent: !outlined && !reduceTransparency && !black,
+      outlined: outlined,
+    );
+    return liquid.copyWith(
+      pageTransitionsTheme: GlassRouteTransitionsBuilder.wrap(
+        reduceAnimations
+            ? _reduceAnimationsPageTransitionsTheme
+            : liquid.pageTransitionsTheme,
+      ),
+    );
   }
+
+  ThemeData get lightTheme =>
+      _finish(outlined ? _outlinedLightTheme : _lightTheme);
 
   ThemeData get _darkTheme => _darkBase.copyWith(
     cardTheme: _cardTheme,
@@ -169,8 +311,6 @@ sealed class ThemeModel with _$ThemeModel {
     ),
     progressIndicatorTheme: _progressIndicatorTheme,
     navigationBarTheme: _navigationBarTheme,
-    segmentedButtonTheme: _segmentedButtonTheme,
-    inputDecorationTheme: _inputDecorationTheme,
   );
 
   ThemeData get _outlinedDarkTheme => _darkTheme.copyWith(
@@ -182,12 +322,7 @@ sealed class ThemeModel with _$ThemeModel {
       return blackTheme;
     }
 
-    final theme = outlined ? _outlinedDarkTheme : _darkTheme;
-    return reduceAnimations
-        ? theme.copyWith(
-            pageTransitionsTheme: _reduceAnimationsPageTransitionsTheme,
-          )
-        : theme;
+    return _finish(outlined ? _outlinedDarkTheme : _darkTheme);
   }
 
   ThemeData get sepiaTheme {
@@ -198,15 +333,12 @@ sealed class ThemeModel with _$ThemeModel {
       onSurface: const Color(0xFF3B2F1B),
     );
 
-    final theme = _lightTheme.copyWith(
-      colorScheme: sepiaScheme,
-      scaffoldBackgroundColor: sepiaScheme.surface,
+    return _finish(
+      _lightTheme.copyWith(
+        colorScheme: sepiaScheme,
+        scaffoldBackgroundColor: sepiaScheme.surface,
+      ),
     );
-    return reduceAnimations
-        ? theme.copyWith(
-            pageTransitionsTheme: _reduceAnimationsPageTransitionsTheme,
-          )
-        : theme;
   }
 
   ThemeData get blackTheme {
@@ -225,15 +357,13 @@ sealed class ThemeModel with _$ThemeModel {
       outline: const Color(0xff8a938c),
       outlineVariant: const Color(0xff404943),
     );
-    final theme = baseTheme.copyWith(
-      colorScheme: blackScheme,
-      scaffoldBackgroundColor: blackScheme.surface,
+    return _finish(
+      baseTheme.copyWith(
+        colorScheme: blackScheme,
+        scaffoldBackgroundColor: blackScheme.surface,
+      ),
+      black: true,
     );
-    return reduceAnimations
-        ? theme.copyWith(
-            pageTransitionsTheme: _reduceAnimationsPageTransitionsTheme,
-          )
-        : theme;
   }
 
   ThemeData get theme {
@@ -288,6 +418,16 @@ class Theme extends _$Theme {
     state = AsyncData(current.copyWith(reduceAnimations: value));
     log.info(
       'set reduce animations',
+      attributes: {'value': value},
+    );
+  }
+
+  Future<void> setReduceTransparency(bool value) async {
+    final current = await future;
+
+    state = AsyncData(current.copyWith(reduceTransparency: value));
+    log.info(
+      'set reduce transparency',
       attributes: {'value': value},
     );
   }

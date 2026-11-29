@@ -8,6 +8,7 @@ import 'package:kover/riverpod/providers/router.dart';
 import 'package:kover/riverpod/providers/series.dart';
 import 'package:kover/utils/constants/kover_icons.dart';
 import 'package:kover/widgets/cards/cover_image.dart';
+import 'package:kover/widgets/context_menu/menu_decoration.dart';
 import 'package:kover/widgets/lists/cover_list_entry.dart';
 import 'package:kover/widgets/util/async_value.dart';
 
@@ -32,6 +33,7 @@ class ReadingListChapterEntry extends ConsumerWidget {
       data: (series) {
         return ContextMenuRegion(
           contextMenu: ContextMenu(
+            boxDecoration: koverMenuDecoration(context),
             entries: [
               MenuItem(
                 label: Text(l.goToChapter),

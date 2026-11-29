@@ -47,10 +47,7 @@ class DriveBrowserPage extends HookConsumerWidget {
             ? TextField(
                 controller: controller,
                 autofocus: true,
-                decoration: InputDecoration(
-                  hintText: l.searchDrive,
-                  border: InputBorder.none,
-                ),
+                decoration: InputDecoration.collapsed(hintText: l.searchDrive),
               )
             : Text(title ?? (_isRoot ? l.sourceGoogleDrive : '')),
         actions: [

@@ -4,6 +4,7 @@ import 'package:kover/generated/l10n/app_localizations.dart';
 import 'package:kover/models/enums/reading_source.dart';
 import 'package:kover/riverpod/providers/settings/credentials.dart';
 import 'package:kover/utils/extensions/reading_source.dart';
+import 'package:kover/widgets/glass/glass_app_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A page with one tab per [ReadingSource]. The first tab is [initialSource],
@@ -72,7 +73,10 @@ class SourceTabsScaffold extends HookConsumerWidget {
     useListenable(controller);
 
     return Scaffold(
+      // Tab bodies pad their top by the app bar height.
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
+        flexibleSpace: const GlassScrolledUnderBackground(),
         title: Text(title),
         actions: [
           ...?tabActions?.call(ReadingSource.values[controller.index]),

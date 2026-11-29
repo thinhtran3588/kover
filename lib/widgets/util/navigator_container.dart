@@ -1,4 +1,3 @@
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:kover/utils/constants/kover_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +8,9 @@ import 'package:kover/riverpod/providers/settings/oneoffs.dart';
 import 'package:kover/riverpod/providers/theme.dart' hide Theme;
 import 'package:kover/utils/constants/layout_constants.dart';
 import 'package:kover/utils/safe_platform.dart';
+import 'package:kover/widgets/glass/glass_dialog.dart';
+import 'package:kover/widgets/glass/glass_route_group.dart';
+import 'package:kover/widgets/glass/glass_surface.dart';
 import 'package:kover/widgets/util/async_value.dart';
 import 'package:kover/widgets/util/monitoring_opt_out_popup.dart';
 
@@ -50,7 +52,7 @@ class NavigatorContainer extends ConsumerWidget {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       oneOffs.whenData((oneOffs) async {
         if (!oneOffs.monitoringOptOutPopupShown) {
-          await showDialog(
+          await showGlassDialog<void>(
             context: context,
             builder: (context) => const MonitoringOptOutPopup(),
           );
@@ -107,59 +109,51 @@ class _CompactNavigationShell extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final theme = ref.watch(themeProvider);
 
-    return Scaffold(
-      extendBody: true,
-      body: navigationShell,
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.only(
-          left: LayoutConstants.mediumPadding,
-          right: LayoutConstants.mediumPadding,
-          bottom: LayoutConstants.mediumPadding,
-        ),
-        child: SafeArea(
-          bottom: !SafePlatform.isIOS, // iOS safe area is way too aggressive
-          child: MediaQuery.removePadding(
-            context: context,
-            removeBottom: true,
-            removeTop: true,
-            child: Async(
-              asyncValue: theme,
-              data: (theme) {
-                // Keep the floating bar a comfortable size on wide screens.
-                return Align(
-                  alignment: .bottomCenter,
-                  heightFactor: 1.0,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: LayoutBreakpoints.compact,
-                    ),
-                    child: Card(
-                      margin: EdgeInsets.zero,
-                      clipBehavior: .hardEdge,
-                      shape: RoundedRectangleBorder(
-                        side: theme.outlined
-                            ? BorderSide(
-                                color: Theme.of(context).colorScheme.outline,
-                                width: 2.0,
-                              )
-                            : BorderSide.none,
-                        borderRadius: BorderRadius.circular(24.0),
+    return GlassBackdropGroup(
+      child: Scaffold(
+        extendBody: true,
+        body: navigationShell,
+        bottomNavigationBar: Padding(
+          padding: const EdgeInsets.only(
+            left: LayoutConstants.mediumPadding,
+            right: LayoutConstants.mediumPadding,
+            bottom: LayoutConstants.mediumPadding,
+          ),
+          child: SafeArea(
+            bottom: !SafePlatform.isIOS, // iOS safe area is way too aggressive
+            child: MediaQuery.removePadding(
+              context: context,
+              removeBottom: true,
+              removeTop: true,
+              child: Async(
+                asyncValue: theme,
+                data: (theme) {
+                  // Keep the floating bar a comfortable size on wide screens.
+                  return Align(
+                    alignment: .bottomCenter,
+                    heightFactor: 1.0,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: LayoutBreakpoints.compact,
                       ),
-                      child: NavigationBar(
-                        selectedIndex: selectedIndex,
-                        onDestinationSelected: onDestinationSelected,
-                        destinations: [
-                          for (final destination in _Destination.values)
-                            NavigationDestination(
-                              icon: Icon(destination.icon),
-                              label: destination.getLabel(l),
-                            ),
-                        ],
+                      child: GlassSurface(
+                        borderRadius: BorderRadius.circular(32.0),
+                        child: NavigationBar(
+                          selectedIndex: selectedIndex,
+                          onDestinationSelected: onDestinationSelected,
+                          destinations: [
+                            for (final destination in _Destination.values)
+                              NavigationDestination(
+                                icon: Icon(destination.icon),
+                                label: destination.getLabel(l),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -168,7 +162,7 @@ class _CompactNavigationShell extends ConsumerWidget {
   }
 }
 
-class _ExpandedNavigationLayout extends HookWidget {
+class _ExpandedNavigationLayout extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
   final int selectedIndex;
   final void Function(int) onDestinationSelected;
@@ -182,44 +176,40 @@ class _ExpandedNavigationLayout extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final extended = useState(false);
-
-    return Scaffold(
-      body: Row(
-        children: [
-          NavigationRail(
-            extended: extended.value,
-            labelType: extended.value ? .none : .all,
-            scrollable: true,
-            trailingAtBottom: true,
-            trailing: Padding(
-              padding: LayoutConstants.smallestEdgeInsets,
-              child: IconButton(
-                icon: Icon(
-                  extended.value
-                      ? KoverIcons.collapsePanel
-                      : KoverIcons.expandPanel,
-                ),
-                onPressed: () {
-                  extended.value = !extended.value;
-                },
-              ),
-            ),
-            selectedIndex: selectedIndex,
-            onDestinationSelected: onDestinationSelected,
-            destinations: [
-              for (final destination in _Destination.values)
-                NavigationRailDestination(
-                  icon: Icon(destination.icon),
-                  label: Text(
-                    destination.getLabel(AppLocalizations.of(context)),
+    return GlassBackdropGroup(
+      child: Scaffold(
+        body: Row(
+          crossAxisAlignment: .stretch,
+          children: [
+            // Keep the floating rail clear of the status bar, cutouts and the
+            // home indicator.
+            SafeArea(
+              right: false,
+              child: Padding(
+                padding: LayoutConstants.smallEdgeInsets,
+                child: GlassSurface(
+                  borderRadius: BorderRadius.circular(32.0),
+                  child: NavigationRail(
+                    labelType: .all,
+                    scrollable: true,
+                    selectedIndex: selectedIndex,
+                    onDestinationSelected: onDestinationSelected,
+                    destinations: [
+                      for (final destination in _Destination.values)
+                        NavigationRailDestination(
+                          icon: Icon(destination.icon),
+                          label: Text(
+                            destination.getLabel(AppLocalizations.of(context)),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
-            ],
-          ),
-          const VerticalDivider(width: 1.0, thickness: 1.0),
-          Expanded(child: navigationShell),
-        ],
+              ),
+            ),
+            Expanded(child: navigationShell),
+          ],
+        ),
       ),
     );
   }

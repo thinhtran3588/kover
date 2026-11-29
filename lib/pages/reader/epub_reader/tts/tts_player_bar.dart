@@ -7,6 +7,8 @@ import 'package:kover/riverpod/providers/tts/tts_engine.dart';
 import 'package:kover/riverpod/providers/tts/tts_player.dart';
 import 'package:kover/utils/constants/kover_icons.dart';
 import 'package:kover/utils/constants/layout_constants.dart';
+import 'package:kover/widgets/glass/glass_route_group.dart';
+import 'package:kover/widgets/glass/glass_surface.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _rateSteps = [0.75, 1.0, 1.25, 1.5, 2.0];
@@ -107,27 +109,32 @@ class TtsPlayerBar extends ConsumerWidget {
     return SafeArea(
       top: rail,
       left: !rail,
-      child: Card.filled(
-        margin: LayoutConstants.mediumEdgeInsets,
+      child: GlassBackdropGroup(
         child: Padding(
-          padding: LayoutConstants.smallEdgeInsets,
-          child: rail
-              ? SingleChildScrollView(
-                  child: Column(mainAxisSize: .min, children: controls),
-                )
-              : Column(
-                  mainAxisSize: .min,
-                  children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Row(children: controls),
+          padding: LayoutConstants.mediumEdgeInsets,
+          child: GlassSurface(
+            borderRadius: const BorderRadius.all(Radius.circular(28.0)),
+            child: Padding(
+              padding: LayoutConstants.smallEdgeInsets,
+              child: rail
+                  ? SingleChildScrollView(
+                      child: Column(mainAxisSize: .min, children: controls),
+                    )
+                  : Column(
+                      mainAxisSize: .min,
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(children: controls),
+                        ),
+                        Text(
+                          statusText,
+                          style: Theme.of(context).textTheme.labelSmall,
+                        ),
+                      ],
                     ),
-                    Text(
-                      statusText,
-                      style: Theme.of(context).textTheme.labelSmall,
-                    ),
-                  ],
-                ),
+            ),
+          ),
         ),
       ),
     );

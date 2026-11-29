@@ -10,6 +10,8 @@ class SelectOption<T> extends StatelessWidget {
   final IconData? icon;
   final void Function(T?)? onChanged;
 
+  static const double _sameRowMinWidth = 480.0;
+
   const SelectOption({
     super.key,
     required this.title,
@@ -29,16 +31,21 @@ class SelectOption<T> extends StatelessWidget {
           (option) => option.value == value,
         );
 
+        // Narrow layouts give the dropdown its own full-width line, as it
+        // would truncate its label and squeeze the title otherwise.
+        final sameRow = constraints.maxWidth >= _sameRowMinWidth;
+
         return OptionContainer(
           title: title,
           description: description,
           icon: icon ?? selectedItem?.icon,
-          sameRow: true,
+          sameRow: sameRow,
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              maxWidth: constraints.maxWidth * 0.5,
+              maxWidth: sameRow ? constraints.maxWidth * 0.5 : double.infinity,
             ),
             child: DropdownMenu<T>(
+              expandedInsets: sameRow ? null : EdgeInsets.zero,
               inputDecorationTheme: const InputDecorationTheme(
                 isDense: true,
                 visualDensity: .compact,

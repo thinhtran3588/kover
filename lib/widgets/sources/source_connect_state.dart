@@ -7,6 +7,7 @@ import 'package:kover/utils/constants/layout_constants.dart';
 import 'package:kover/utils/extensions/reading_source.dart';
 import 'package:kover/widgets/sources/source_tile.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:kover/widgets/util/center_below_app_bar.dart';
 
 /// Shown where the content of [source] would appear but the source is not
 /// connected.
@@ -30,7 +31,7 @@ class SourceConnectState extends HookConsumerWidget {
       .device => l.sourceNotAvailable,
     };
 
-    return Center(
+    return CenterBelowAppBar(
       child: SingleChildScrollView(
         padding: LayoutConstants.mediumEdgeInsets,
         child: ConstrainedBox(

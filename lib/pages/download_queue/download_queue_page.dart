@@ -11,6 +11,7 @@ import 'package:kover/widgets/lists/cover_list_entry.dart';
 import 'package:kover/widgets/util/async_value.dart';
 import 'package:kover/widgets/util/sliver_adaptive_padding.dart';
 import 'package:kover/widgets/util/sliver_bottom_padding.dart';
+import 'package:kover/widgets/glass/glass_app_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DownloadQueuePage extends ConsumerWidget {
@@ -38,7 +39,7 @@ class DownloadQueuePage extends ConsumerWidget {
       body: CustomScrollView(
         physics: hasDls ? null : const NeverScrollableScrollPhysics(),
         slivers: [
-          SliverAppBar.large(
+          GlassLargeSliverAppBar(
             title: Text(l.downloadQueue),
             actions: [
               if (hasFailed)

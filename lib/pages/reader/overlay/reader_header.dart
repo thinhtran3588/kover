@@ -6,6 +6,7 @@ import 'package:kover/utils/constants/kover_icons.dart';
 import 'package:kover/utils/extensions/format.dart';
 import 'package:kover/utils/extensions/int.dart';
 import 'package:kover/utils/constants/layout_constants.dart';
+import 'package:kover/widgets/glass/glass_surface.dart';
 import 'package:kover/widgets/util/async_value.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,67 +35,69 @@ class ReaderHeader extends ConsumerWidget {
     ));
 
     return SafeArea(
-      child: Card.filled(
-        margin: LayoutConstants.mediumEdgeInsets,
-        child: Padding(
-          padding: LayoutConstants.mediumEdgeInsets,
-          child: Async(
-            asyncValue: model,
-            data: (data) => Row(
-              mainAxisAlignment: .spaceBetween,
-              crossAxisAlignment: .center,
-              mainAxisSize: .min,
-              spacing: LayoutConstants.smallPadding,
-              children: [
-                IconButton(
-                  icon: const Icon(KoverIcons.arrowBack),
-                  onPressed: () => context.pop(),
-                ),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: .min,
-                    children: [
-                      Text(
-                        data.reader.chapter.title,
-                        textAlign: .center,
-                        overflow: .ellipsis,
-                        style: Theme.of(
-                          context,
-                        ).textTheme.headlineMedium,
-                      ),
-                      Text(
-                        data.reader.series.name,
-                        textAlign: .center,
-                        overflow: .ellipsis,
-                        style:
-                            Theme.of(
-                              context,
-                            ).textTheme.titleMedium?.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
-                            ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (hasDrawer || data.reader.series.format == .epub)
+      child: Padding(
+        padding: LayoutConstants.mediumEdgeInsets,
+        child: GlassSurface(
+          child: Padding(
+            padding: LayoutConstants.mediumEdgeInsets,
+            child: Async(
+              asyncValue: model,
+              data: (data) => Row(
+                mainAxisAlignment: .spaceBetween,
+                crossAxisAlignment: .center,
+                mainAxisSize: .min,
+                spacing: LayoutConstants.smallPadding,
+                children: [
                   IconButton(
-                    icon: const Icon(KoverIcons.tableOfContents),
-                    onPressed: () => Scaffold.of(context).openEndDrawer(),
-                  )
-                else if (data.reader.series.format.isImage &&
-                    !chapterId.isLocalBook)
-                  BookmarkButton(
-                    seriesId: seriesId,
-                    chapterId: chapterId,
-                    readingListId: readingListId,
-                  )
-                else
-                  const SizedBox.square(
-                    dimension: LayoutConstants.mediumIcon,
+                    icon: const Icon(KoverIcons.arrowBack),
+                    onPressed: () => context.pop(),
                   ),
-              ],
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: .min,
+                      children: [
+                        Text(
+                          data.reader.chapter.title,
+                          textAlign: .center,
+                          overflow: .ellipsis,
+                          style: Theme.of(
+                            context,
+                          ).textTheme.headlineMedium,
+                        ),
+                        Text(
+                          data.reader.series.name,
+                          textAlign: .center,
+                          overflow: .ellipsis,
+                          style:
+                              Theme.of(
+                                context,
+                              ).textTheme.titleMedium?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (hasDrawer || data.reader.series.format == .epub)
+                    IconButton(
+                      icon: const Icon(KoverIcons.tableOfContents),
+                      onPressed: () => Scaffold.of(context).openEndDrawer(),
+                    )
+                  else if (data.reader.series.format.isImage &&
+                      !chapterId.isLocalBook)
+                    BookmarkButton(
+                      seriesId: seriesId,
+                      chapterId: chapterId,
+                      readingListId: readingListId,
+                    )
+                  else
+                    const SizedBox.square(
+                      dimension: LayoutConstants.mediumIcon,
+                    ),
+                ],
+              ),
             ),
           ),
         ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:kover/generated/l10n/app_localizations.dart';
 import 'package:kover/utils/constants/layout_constants.dart';
+import 'package:kover/widgets/glass/glass_surface.dart';
 
 class ChapterSnackbar extends StatelessWidget {
   final String title;
@@ -21,27 +22,29 @@ class ChapterSnackbar extends StatelessWidget {
       minimum: .only(
         bottom: MediaQuery.systemGestureInsetsOf(context).bottom,
       ),
-      child: Card.filled(
-        margin: LayoutConstants.mediumEdgeInsets,
-        child: Padding(
-          padding: LayoutConstants.mediumEdgeInsets,
-          child: Row(
-            mainAxisAlignment: .spaceBetween,
-            spacing: LayoutConstants.smallPadding,
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  overflow: .ellipsis,
+      child: Padding(
+        padding: LayoutConstants.mediumEdgeInsets,
+        child: GlassSurface(
+          child: Padding(
+            padding: LayoutConstants.mediumEdgeInsets,
+            child: Row(
+              mainAxisAlignment: .spaceBetween,
+              spacing: LayoutConstants.smallPadding,
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    overflow: .ellipsis,
+                  ),
                 ),
-              ),
-              if (onDismiss != null)
-                TextButton(onPressed: onDismiss, child: Text(l.dismiss)),
-              FilledButton(
-                onPressed: onNavigate,
-                child: Text(l.go),
-              ),
-            ],
+                if (onDismiss != null)
+                  TextButton(onPressed: onDismiss, child: Text(l.dismiss)),
+                FilledButton(
+                  onPressed: onNavigate,
+                  child: Text(l.go),
+                ),
+              ],
+            ),
           ),
         ),
       ),

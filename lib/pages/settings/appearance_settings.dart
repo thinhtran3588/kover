@@ -31,6 +31,7 @@ class AppearanceSettings extends ConsumerWidget {
             const _ThemeMode(),
             const _OutlinedTheme(),
             const _ReduceAnimations(),
+            const _ReduceTransparency(),
           ],
         ),
       ),
@@ -119,6 +120,28 @@ class _ReduceAnimations extends ConsumerWidget {
         value: theme.reduceAnimations,
         onChanged: (value) =>
             ref.read(themeProvider.notifier).setReduceAnimations(value),
+      ),
+    );
+  }
+}
+
+class _ReduceTransparency extends ConsumerWidget {
+  const _ReduceTransparency();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final theme = ref.watch(themeProvider);
+
+    return Async(
+      asyncValue: theme,
+      data: (theme) => BooleanOption(
+        icon: KoverIcons.transparency,
+        title: l.reduceTransparency,
+        description: l.reduceTransparencyDescription,
+        value: theme.reduceTransparency,
+        onChanged: (value) =>
+            ref.read(themeProvider.notifier).setReduceTransparency(value),
       ),
     );
   }

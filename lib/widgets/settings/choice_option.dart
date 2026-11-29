@@ -9,6 +9,8 @@ class ChoiceOption<T> extends StatelessWidget {
   final IconData? icon;
   final void Function(T)? onChanged;
 
+  static const double _labelSegmentWidth = 96.0;
+
   const ChoiceOption({
     super.key,
     required this.title,
@@ -31,6 +33,11 @@ class ChoiceOption<T> extends StatelessWidget {
       icon: icon ?? selectedIcon,
       child: LayoutBuilder(
         builder: (context, constraints) {
+          // Without room for labels, show icons only, with the label as tooltip.
+          final iconsOnly =
+              constraints.maxWidth < options.length * _labelSegmentWidth &&
+              options.every((option) => option.icon != null);
+
           return SingleChildScrollView(
             scrollDirection: .horizontal,
             child: ConstrainedBox(
@@ -40,9 +47,8 @@ class ChoiceOption<T> extends StatelessWidget {
                     .map(
                       (option) => ButtonSegment<T>(
                         value: option.value,
-                        label: Text(
-                          option.label,
-                        ),
+                        label: iconsOnly ? null : Text(option.label),
+                        tooltip: iconsOnly ? option.label : null,
                         icon: option.icon != null ? Icon(option.icon) : null,
                       ),
                     )

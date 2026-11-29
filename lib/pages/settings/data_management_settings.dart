@@ -5,6 +5,7 @@ import 'package:kover/generated/l10n/app_localizations.dart';
 import 'package:kover/riverpod/providers/settings/download_settings.dart';
 import 'package:kover/riverpod/repository/database.dart';
 import 'package:kover/utils/constants/layout_constants.dart';
+import 'package:kover/widgets/glass/glass_dialog.dart';
 import 'package:kover/utils/safe_platform.dart';
 import 'package:kover/widgets/settings/boolean_option.dart';
 import 'package:kover/widgets/settings/numeric_option.dart';
@@ -59,80 +60,71 @@ class DataManagementSettings extends ConsumerWidget {
                       .setConcurrentDownloads(value.round());
                 },
               ),
-              Row(
-                mainAxisAlignment: .center,
+              // Full-width so the buttons line up.
+              Column(
+                crossAxisAlignment: .stretch,
+                spacing: LayoutConstants.mediumPadding,
                 children: [
-                  Expanded(
-                    child: Wrap(
-                      spacing: LayoutConstants.mediumPadding,
-                      runSpacing: LayoutConstants.mediumPadding,
-                      alignment: .center,
-                      children: [
-                        DatabaseClearOperationButton(
-                          asyncValue: ref.watch(clearDownloadsProvider),
-                          text: l.clearDownloads,
-                          icon: const Icon(KoverIcons.clearDownloads),
-                          onPressed: () async {
-                            await ref
-                                .read(clearDownloadsProvider.notifier)
-                                .clearDownloads();
-                          },
-                        ),
-                        DatabaseClearOperationButton(
-                          asyncValue: ref.watch(clearCoversProvider),
-                          text: l.clearCovers,
-                          icon: const Icon(KoverIcons.clearCovers),
-                          onPressed: () async {
-                            await ref
-                                .read(clearCoversProvider.notifier)
-                                .clearCovers();
-                          },
-                        ),
-                        DatabaseClearOperationButton(
-                          asyncValue: ref.watch(clearDatabaseProvider),
-                          text: l.clearDatabase,
-                          icon: const Icon(KoverIcons.trash),
-                          onPressed: () async {
-                            final confirmed = await showDialog<bool>(
-                              context: context,
-                              useRootNavigator: false,
-                              builder: (BuildContext context) {
-                                return AlertDialog(
-                                  title: Text(l.clearDatabaseDialogTitle),
-                                  content: Text(l.clearDatabaseDialogContent),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () => Navigator.of(
-                                        context,
-                                      ).pop(false),
-                                      child: Text(l.cancel),
-                                    ),
-                                    FilledButton(
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor:
-                                            theme.colorScheme.error,
-                                        foregroundColor:
-                                            theme.colorScheme.onError,
-                                      ),
-                                      onPressed: () => Navigator.of(
-                                        context,
-                                      ).pop(true),
-                                      child: Text(l.clearDatabase),
-                                    ),
-                                  ],
-                                );
-                              },
-                            );
+                  DatabaseClearOperationButton(
+                    asyncValue: ref.watch(clearDownloadsProvider),
+                    text: l.clearDownloads,
+                    icon: const Icon(KoverIcons.clearDownloads),
+                    onPressed: () async {
+                      await ref
+                          .read(clearDownloadsProvider.notifier)
+                          .clearDownloads();
+                    },
+                  ),
+                  DatabaseClearOperationButton(
+                    asyncValue: ref.watch(clearCoversProvider),
+                    text: l.clearCovers,
+                    icon: const Icon(KoverIcons.clearCovers),
+                    onPressed: () async {
+                      await ref
+                          .read(clearCoversProvider.notifier)
+                          .clearCovers();
+                    },
+                  ),
+                  DatabaseClearOperationButton(
+                    asyncValue: ref.watch(clearDatabaseProvider),
+                    text: l.clearDatabase,
+                    icon: const Icon(KoverIcons.trash),
+                    onPressed: () async {
+                      final confirmed = await showGlassDialog<bool>(
+                        context: context,
+                        useRootNavigator: false,
+                        builder: (BuildContext context) {
+                          return GlassDialog(
+                            title: Text(l.clearDatabaseDialogTitle),
+                            content: Text(l.clearDatabaseDialogContent),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.of(
+                                  context,
+                                ).pop(false),
+                                child: Text(l.cancel),
+                              ),
+                              FilledButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: theme.colorScheme.error,
+                                  foregroundColor: theme.colorScheme.onError,
+                                ),
+                                onPressed: () => Navigator.of(
+                                  context,
+                                ).pop(true),
+                                child: Text(l.clearDatabase),
+                              ),
+                            ],
+                          );
+                        },
+                      );
 
-                            if (confirmed == true) {
-                              await ref
-                                  .read(clearDatabaseProvider.notifier)
-                                  .clearDatabase();
-                            }
-                          },
-                        ),
-                      ],
-                    ),
+                      if (confirmed == true) {
+                        await ref
+                            .read(clearDatabaseProvider.notifier)
+                            .clearDatabase();
+                      }
+                    },
                   ),
                 ],
               ),
@@ -157,7 +149,7 @@ class StorageSettings extends ConsumerWidget {
         padding: LayoutConstants.mediumEdgeInsets,
         child: Column(
           mainAxisSize: .min,
-          crossAxisAlignment: .start,
+          crossAxisAlignment: .stretch,
           spacing: LayoutConstants.largePadding,
           children: [
             Text(

@@ -1546,5 +1546,13 @@
     "noReadingLists": "No reading lists yet",
     "@noReadingLists": {
         "description": "Shown when the Kavita account has no reading lists"
+    },
+    "reduceTransparency": "Reduce Transparency",
+    "reduceTransparencyDescription": "Uses solid backgrounds instead of the frosted glass effect on floating navigation and controls.",
+    "@reduceTransparency": {
+        "description": "Label for the reduce transparency setting"
+    },
+    "@reduceTransparencyDescription": {
+        "description": "Description for the reduce transparency setting"
     }
 }

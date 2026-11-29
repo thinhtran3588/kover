@@ -242,5 +242,7 @@
     "specials": "Hors-série",
     "@specials": {
         "description": "Label for the specials section in the series details page"
-    }
+    },
+    "reduceTransparency": "Reduce Transparency",
+    "reduceTransparencyDescription": "Uses solid backgrounds instead of the frosted glass effect on floating navigation and controls."
 }

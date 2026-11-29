@@ -960,5 +960,7 @@
     "@directionalityDescription": {
         "description": "Description for the layout directionality setting"
     },
-    "localeDefault": "پیش‌فرض زبان"
+    "localeDefault": "پیش‌فرض زبان",
+    "reduceTransparency": "Reduce Transparency",
+    "reduceTransparencyDescription": "Uses solid backgrounds instead of the frosted glass effect on floating navigation and controls."
 }

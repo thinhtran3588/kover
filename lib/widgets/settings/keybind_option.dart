@@ -6,6 +6,7 @@ import 'package:kover/riverpod/providers/settings/keybinds_settings.dart';
 import 'package:kover/utils/constants/kover_icons.dart';
 import 'package:kover/utils/constants/layout_constants.dart';
 import 'package:kover/utils/logging.dart';
+import 'package:kover/widgets/glass/glass_dialog.dart';
 import 'package:kover/widgets/settings/option_container.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,7 +36,7 @@ class KeybindOption extends ConsumerWidget {
         icon: const Icon(KoverIcons.keyboard),
         label: _KeyBindingLabel(binding: value),
         onPressed: () async {
-          final result = await showDialog<ReaderKeyBinding>(
+          final result = await showGlassDialog<ReaderKeyBinding>(
             context: context,
             useRootNavigator: false,
             builder: (context) => _KeybindCaptureDialog(
@@ -151,7 +152,7 @@ class _KeybindCaptureDialog extends HookConsumerWidget {
           (binding) => binding != currentValue && binding == pending,
         );
 
-    return AlertDialog(
+    return GlassDialog(
       title: Text(title),
       content: Column(
         mainAxisSize: .min,

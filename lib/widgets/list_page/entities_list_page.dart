@@ -2,6 +2,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:kover/generated/l10n/app_localizations.dart';
 import 'package:kover/utils/constants/layout_constants.dart';
 import 'package:kover/widgets/details/filter_input_field.dart';
+import 'package:kover/widgets/glass/glass_app_bar.dart';
 import 'package:kover/widgets/list_page/list_layout_toggle_button.dart';
 import 'package:kover/widgets/lists/adaptive_sliver_grid.dart';
 import 'package:kover/widgets/util/async_value.dart';
@@ -132,15 +133,13 @@ class _EntitiesListPage extends HookWidget {
       keyboardDismissBehavior: .onDrag,
       slivers: [
         if (showAppBar)
-          SliverAppBar.large(
+          GlassLargeSliverAppBar(
             title: Text(title),
-            actionsPadding: const EdgeInsets.symmetric(
-              horizontal: LayoutConstants.smallPadding,
-            ),
             actions: [if (externalIsGrid == null) toggle, ?sortMenu],
           ),
+        // Without an app bar, the page sits under its tab bar.
         SliverSafeArea(
-          top: false,
+          top: !showAppBar,
           bottom: false,
           sliver: SliverMainAxisGroup(
             slivers: [

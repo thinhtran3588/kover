@@ -9,6 +9,7 @@ import 'package:kover/pages/settings/keybinds_settings.dart';
 import 'package:kover/pages/settings/settings_section.dart';
 import 'package:kover/pages/settings/version_label.dart';
 import 'package:kover/utils/constants/layout_constants.dart';
+import 'package:kover/widgets/glass/glass_app_bar.dart';
 import 'package:kover/widgets/util/sliver_adaptive_padding.dart';
 import 'package:kover/widgets/util/sliver_bottom_padding.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,7 +27,10 @@ class SettingsPage extends ConsumerWidget {
       length: SettingsSection.values.length,
       initialIndex: section.index,
       child: Scaffold(
+        // Tab bodies pad their top by the app bar height.
+        extendBodyBehindAppBar: true,
         appBar: AppBar(
+          flexibleSpace: const GlassScrolledUnderBackground(),
           title: Text(l.settings),
           bottom: TabBar(
             isScrollable: true,
@@ -73,9 +77,9 @@ class _SettingsTab extends StatelessWidget {
     return CustomScrollView(
       slivers: [
         SliverAdaptivePadding(
-          padding: const .fromLTRB(
+          padding: .fromLTRB(
             LayoutConstants.mediumPadding,
-            LayoutConstants.mediumPadding,
+            MediaQuery.paddingOf(context).top + LayoutConstants.mediumPadding,
             LayoutConstants.mediumPadding,
             0,
           ),

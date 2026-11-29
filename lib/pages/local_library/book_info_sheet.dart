@@ -1,14 +1,19 @@
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:kover/generated/l10n/app_localizations.dart';
 import 'package:kover/models/enums/format.dart';
 import 'package:kover/models/local_book_model.dart';
 import 'package:kover/utils/constants/layout_constants.dart';
+import 'package:kover/widgets/glass/glass_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
-Future<void> showBookInfoSheet(BuildContext context, LocalBookModel book) {
-  return showModalBottomSheet<void>(
+Future<void> showBookInfoSheet(
+  BuildContext context,
+  WidgetRef ref,
+  LocalBookModel book,
+) {
+  return showGlassBottomSheet<void>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
+    ref: ref,
     builder: (context) => _BookInfoSheet(book: book),
   );
 }

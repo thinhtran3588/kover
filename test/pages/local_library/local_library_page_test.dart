@@ -66,11 +66,13 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('shows the empty state with an import button', (tester) async {
+  testWidgets('shows the empty state with only the floating import button', (
+    tester,
+  ) async {
     await pumpPage(tester, const []);
 
     expect(find.text('No books on this device yet'), findsOneWidget);
-    expect(find.text('Import files'), findsNWidgets(2));
+    expect(find.text('Import files'), findsOneWidget);
     expect(find.byType(LocalBookCard), findsNothing);
   });
 

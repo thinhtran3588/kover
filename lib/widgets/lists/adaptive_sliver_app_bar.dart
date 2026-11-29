@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:kover/utils/constants/layout_constants.dart';
+import 'package:kover/widgets/glass/glass_surface.dart';
 import 'package:kover/widgets/util/measured_widget.dart';
 
 class AdaptiveSliverAppBar extends HookConsumerWidget {
@@ -53,28 +54,35 @@ class AdaptiveSliverAppBar extends HookConsumerWidget {
             isCollapsed.value = constraints.maxHeight <= minFlexibleHeight;
           });
 
-          return FlexibleSpaceBar(
-            collapseMode: .pin,
-            background: Stack(
-              children: [
-                if (background != null)
-                  Positioned.fill(
-                    child:
-                        background ??
-                        Container(color: Theme.of(context).primaryColor),
-                  ),
-                SafeArea(
-                  child: MeasuredWidget(
-                    onSizeMeasured: (size) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        infoHeight.value = size.height;
-                      });
-                    },
-                    child: child,
-                  ),
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              if (isCollapsed.value)
+                const GlassSurface(edge: true, child: SizedBox.expand()),
+              FlexibleSpaceBar(
+                collapseMode: .pin,
+                background: Stack(
+                  children: [
+                    if (background != null)
+                      Positioned.fill(
+                        child:
+                            background ??
+                            Container(color: Theme.of(context).primaryColor),
+                      ),
+                    SafeArea(
+                      child: MeasuredWidget(
+                        onSizeMeasured: (size) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            infoHeight.value = size.height;
+                          });
+                        },
+                        child: child,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           );
         },
       ),

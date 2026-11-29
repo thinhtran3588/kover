@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:kover/widgets/util/center_below_app_bar.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:kover/generated/l10n/app_localizations.dart';
 import 'package:kover/models/enums/reading_source.dart';
@@ -30,11 +31,11 @@ class LoginGuard extends ConsumerWidget {
 
     return switch (loginStatus) {
       .loggedIn => child,
-      .loading => const Center(child: CircularProgressIndicator()),
+      .loading => const CenterBelowAppBar(child: CircularProgressIndicator()),
       .noCredentials =>
         showAllSources
             ? Scaffold(
-                body: Center(
+                body: CenterBelowAppBar(
                   child: SingleChildScrollView(
                     padding: LayoutConstants.mediumEdgeInsets,
                     child: ConstrainedBox(
@@ -60,7 +61,7 @@ class LoginGuard extends ConsumerWidget {
               )
             : const SourceConnectState(source: .kavita),
       .invalidCredentials => Scaffold(
-        body: Center(
+        body: CenterBelowAppBar(
           child: Column(
             mainAxisSize: .min,
             children: [
@@ -103,7 +104,7 @@ class LoginGuard extends ConsumerWidget {
         ),
       ),
       .certificateError => Scaffold(
-        body: Center(
+        body: CenterBelowAppBar(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -146,7 +147,7 @@ class LoginGuard extends ConsumerWidget {
         ),
       ),
       .error => Scaffold(
-        body: Center(
+        body: CenterBelowAppBar(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

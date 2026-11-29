@@ -8,6 +8,7 @@ import 'package:kover/riverpod/providers/book.dart';
 import 'package:kover/riverpod/providers/reader/reader_navigation.dart';
 import 'package:kover/utils/constants/layout_constants.dart';
 import 'package:kover/utils/extensions/int.dart';
+import 'package:kover/widgets/glass/glass_surface.dart';
 import 'package:kover/widgets/util/async_value.dart';
 
 class EpubTocDrawer extends HookConsumerWidget {
@@ -68,36 +69,42 @@ class EpubTocDrawer extends HookConsumerWidget {
         });
 
     return Drawer(
-      child: Async(
-        asyncValue: entries,
-        data: (entries) {
-          return SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: LayoutConstants.mediumPadding,
-              ),
-              child: SafeArea(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: LayoutConstants.smallPadding,
-                  crossAxisAlignment: .start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: LayoutConstants.mediumPadding,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      shape: const RoundedRectangleBorder(),
+      child: GlassSurface(
+        edge: true,
+        child: Async(
+          asyncValue: entries,
+          data: (entries) {
+            return SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: LayoutConstants.mediumPadding,
+                ),
+                child: SafeArea(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: LayoutConstants.smallPadding,
+                    crossAxisAlignment: .start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: LayoutConstants.mediumPadding,
+                        ),
+                        child: Text(
+                          l.tableOfContents,
+                          style: Theme.of(context).textTheme.headlineMedium,
+                        ),
                       ),
-                      child: Text(
-                        l.tableOfContents,
-                        style: Theme.of(context).textTheme.headlineMedium,
-                      ),
-                    ),
-                    ...entries,
-                  ],
+                      ...entries,
+                    ],
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
