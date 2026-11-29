@@ -11,8 +11,9 @@ import 'package:kover/riverpod/providers/tts/tts_engine.dart';
 import 'package:kover/riverpod/providers/tts/tts_player.dart';
 import 'package:kover/riverpod/providers/reader/reader.dart';
 import 'package:kover/riverpod/providers/reader/reader_navigation.dart';
-import 'package:kover/riverpod/providers/theme.dart';
 import 'package:kover/utils/constants/layout_constants.dart';
+import 'package:kover/widgets/glass/glass_sheet.dart';
+import 'package:kover/widgets/glass/glass_surface.dart';
 
 class ReaderControls extends HookConsumerWidget {
   final int seriesId;
@@ -48,68 +49,74 @@ class ReaderControls extends HookConsumerWidget {
       minimum: .only(
         bottom: MediaQuery.systemGestureInsetsOf(context).bottom,
       ),
-      child: Card.filled(
-        margin: LayoutConstants.mediumEdgeInsets,
-        child: Padding(
-          padding: LayoutConstants.smallEdgeInsets,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: .end,
-            children: [
-              ?extraControls,
-              Row(
-                children: [
-                  Expanded(
-                    child: PageSlider(
-                      seriesId: seriesId,
-                      chapterId: chapterId,
-                      readingListId: readingListId,
-                      onJumpToPage: (page) => ref
-                          .read(
-                            readerNavigationProvider(
-                              seriesId: seriesId,
-                              chapterId: chapterId,
-                              readingListId: readingListId,
-                            ).notifier,
-                          )
-                          .jumpToPage(page),
+      child: Padding(
+        padding: LayoutConstants.mediumEdgeInsets,
+        child: GlassSurface(
+          child: Padding(
+            padding: LayoutConstants.smallEdgeInsets,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: .end,
+              children: [
+                ?extraControls,
+                Row(
+                  children: [
+                    Expanded(
+                      child: PageSlider(
+                        seriesId: seriesId,
+                        chapterId: chapterId,
+                        readingListId: readingListId,
+                        onJumpToPage: (page) => ref
+                            .read(
+                              readerNavigationProvider(
+                                seriesId: seriesId,
+                                chapterId: chapterId,
+                                readingListId: readingListId,
+                              ).notifier,
+                            )
+                            .jumpToPage(page),
+                      ),
                     ),
-                  ),
-                  if (format == .epub && ttsSupported)
-                    IconButton(
-                      icon: const Icon(KoverIcons.readAloud),
-                      tooltip: AppLocalizations.of(context).readAloud,
-                      onPressed: () {
-                        // Started here, as the media session depends on the
-                        // player.
-                        ref.read(ttsAudioHandlerProvider.future).ignore();
-                        ref
-                            .read(ttsPlayerProvider.notifier)
-                            .start(
-                              seriesId: seriesId,
-                              chapterId: chapterId,
-                              readingListId: readingListId,
-                              // Opens paused, so the voice and speed can be
-                              // set before reading.
-                              play: false,
-                            );
-                      },
-                    ),
-                  if (format == .epub)
-                    ReaderSettingsButton(
-                      child: EpubReaderSettingsBottomSheet(seriesId: seriesId),
-                    ),
-                  if (format == .archive || format == .image)
-                    ReaderSettingsButton(
-                      child: ImageReaderSettingsBottomSheet(seriesId: seriesId),
-                    ),
-                  if (format == .pdf)
-                    ReaderSettingsButton(
-                      child: PdfReaderSettingsBottomSheet(seriesId: seriesId),
-                    ),
-                ],
-              ),
-            ],
+                    if (format == .epub && ttsSupported)
+                      IconButton(
+                        icon: const Icon(KoverIcons.readAloud),
+                        tooltip: AppLocalizations.of(context).readAloud,
+                        onPressed: () {
+                          // Started here, as the media session depends on the
+                          // player.
+                          ref.read(ttsAudioHandlerProvider.future).ignore();
+                          ref
+                              .read(ttsPlayerProvider.notifier)
+                              .start(
+                                seriesId: seriesId,
+                                chapterId: chapterId,
+                                readingListId: readingListId,
+                                // Opens paused, so the voice and speed can be
+                                // set before reading.
+                                play: false,
+                              );
+                        },
+                      ),
+                    if (format == .epub)
+                      ReaderSettingsButton(
+                        child: EpubReaderSettingsBottomSheet(
+                          seriesId: seriesId,
+                        ),
+                      ),
+                    if (format == .archive || format == .image)
+                      ReaderSettingsButton(
+                        child: ImageReaderSettingsBottomSheet(
+                          seriesId: seriesId,
+                        ),
+                      ),
+                    if (format == .pdf)
+                      ReaderSettingsButton(
+                        child: PdfReaderSettingsBottomSheet(seriesId: seriesId),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -134,22 +141,13 @@ class ReaderSettingsButton extends ConsumerWidget {
 
 /// Shows [child] in the modal bottom sheet used by the reader settings.
 void showReaderBottomSheet(BuildContext context, WidgetRef ref, Widget child) {
-  final reduceAnimations =
-      ref.read(themeProvider).value?.reduceAnimations ??
-      const ThemeModel().reduceAnimations;
-
-  showModalBottomSheet(
+  showGlassBottomSheet<void>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    useSafeArea: true,
+    ref: ref,
     constraints: BoxConstraints(
       maxHeight: MediaQuery.sizeOf(context).height * 0.85,
       maxWidth: LayoutBreakpoints.medium,
     ),
-    sheetAnimationStyle: reduceAnimations
-        ? const AnimationStyle(duration: .zero, reverseDuration: .zero)
-        : null,
     builder: (context) => child,
   );
 }

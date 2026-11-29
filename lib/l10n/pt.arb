@@ -2,5 +2,7 @@
     "language": "Linguagem",
     "@language": {
         "description": "Title for the language settings entry"
-    }
+    },
+    "reduceTransparency": "Reduce Transparency",
+    "reduceTransparencyDescription": "Uses solid backgrounds instead of the frosted glass effect on floating navigation and controls."
 }

@@ -947,5 +947,7 @@
     "lockHorizontalPan": "Заблокировать горизонтальную прокрутку",
     "@lockHorizontalPan": {
         "description": "Label for the lock horizontal panning setting in the vertical reader"
-    }
+    },
+    "reduceTransparency": "Reduce Transparency",
+    "reduceTransparencyDescription": "Uses solid backgrounds instead of the frosted glass effect on floating navigation and controls."
 }

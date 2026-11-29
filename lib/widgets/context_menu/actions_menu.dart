@@ -4,6 +4,7 @@ import 'package:kover/generated/l10n/app_localizations.dart';
 import 'package:kover/utils/constants/kover_icons.dart';
 import 'package:kover/utils/extensions/iterable.dart';
 import 'package:kover/widgets/context_menu/context_menu_button.dart';
+import 'package:kover/widgets/context_menu/menu_decoration.dart';
 
 class ActionsContextMenu extends StatelessWidget {
   final VoidCallback? onMarkRead;
@@ -147,6 +148,7 @@ ContextMenu _getContextMenu({
     onRemoveOnDeck: onRemoveOnDeck,
   );
   return ContextMenu(
+    boxDecoration: koverMenuDecoration(context),
     entries: _withDividers(
       [
         wantToReadEntries,

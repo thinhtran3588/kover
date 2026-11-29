@@ -14,7 +14,9 @@ import 'package:kover/riverpod/providers/router.dart';
 import 'package:kover/utils/constants/kover_icons.dart';
 import 'package:kover/utils/constants/layout_constants.dart';
 import 'package:kover/widgets/context_menu/context_menu_button.dart';
+import 'package:kover/widgets/context_menu/menu_decoration.dart';
 import 'package:kover/widgets/details/filter_input_field.dart';
+import 'package:kover/widgets/glass/glass_surface.dart';
 import 'package:kover/widgets/list_page/list_layout_toggle_button.dart';
 import 'package:kover/widgets/lists/adaptive_sliver_grid.dart';
 import 'package:kover/widgets/util/async_value.dart';
@@ -66,17 +68,29 @@ class LocalBooksView extends HookConsumerWidget {
               padding: EdgeInsets.only(
                 bottom: MediaQuery.paddingOf(context).bottom,
               ),
-              child: FloatingActionButton.extended(
-                onPressed: isDevice && progress != null ? null : add,
-                icon: Icon(
-                  isDevice ? KoverIcons.importFiles : KoverIcons.cloud,
+              child: GlassSurface(
+                borderRadius: const BorderRadius.all(Radius.circular(28.0)),
+                child: FloatingActionButton.extended(
+                  backgroundColor: Colors.transparent,
+                  elevation: 0,
+                  focusElevation: 0,
+                  hoverElevation: 0,
+                  highlightElevation: 0,
+                  onPressed: isDevice && progress != null ? null : add,
+                  icon: Icon(
+                    isDevice ? KoverIcons.importFiles : KoverIcons.cloud,
+                  ),
+                  label: Text(isDevice ? l.importFiles : l.browseGoogleDrive),
                 ),
-                label: Text(isDevice ? l.importFiles : l.browseGoogleDrive),
               ),
             ),
       body: CustomScrollView(
         keyboardDismissBehavior: .onDrag,
         slivers: [
+          // The page sits under its tab bar.
+          SliverToBoxAdapter(
+            child: SizedBox(height: MediaQuery.paddingOf(context).top),
+          ),
           if (isDevice)
             SliverToBoxAdapter(child: _ImportProgress(progress: progress)),
           AsyncSliver(
@@ -127,6 +141,7 @@ class LocalViewActions extends ConsumerWidget {
         ContextMenuButton(
           icon: const Icon(KoverIcons.sort),
           menu: ContextMenu(
+            boxDecoration: koverMenuDecoration(context),
             entries: [
               MenuHeader(text: l.sortBy),
               for (final (label, option) in [
@@ -222,7 +237,7 @@ class _LibraryBody extends HookConsumerWidget {
         hasScrollBody: false,
         child: favoritesOnly
             ? const _NoFavorites()
-            : _EmptyState(source: source, onAction: onAdd),
+            : _EmptyState(source: source),
       );
     }
 
@@ -346,9 +361,7 @@ class _LibraryBody extends HookConsumerWidget {
 
 class _EmptyState extends StatelessWidget {
   final LocalBookSource source;
-  final VoidCallback onAction;
-
-  const _EmptyState({required this.source, required this.onAction});
+  const _EmptyState({required this.source});
 
   @override
   Widget build(BuildContext context) {
@@ -381,12 +394,6 @@ class _EmptyState extends StatelessWidget {
                   ? l.localLibraryEmptyDescription
                   : l.driveLibraryEmptyDescription,
               textAlign: .center,
-            ),
-            const SizedBox(height: LayoutConstants.mediumPadding),
-            FilledButton.icon(
-              onPressed: onAction,
-              icon: Icon(isDevice ? KoverIcons.importFiles : KoverIcons.cloud),
-              label: Text(isDevice ? l.importFiles : l.browseGoogleDrive),
             ),
           ],
         ),

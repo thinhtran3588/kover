@@ -28,6 +28,11 @@ class CoverListEntry extends ConsumerWidget {
     return Card.filled(
       clipBehavior: .hardEdge,
       margin: margin ?? .zero,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(
+          Radius.circular(LayoutConstants.mediumBorderRadius),
+        ),
+      ),
       child: InkWell(
         onTap: onTap,
         child: Padding(

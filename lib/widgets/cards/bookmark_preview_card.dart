@@ -9,6 +9,7 @@ import 'package:kover/riverpod/providers/volume.dart';
 import 'package:kover/riverpod/repository/bookmark_repository.dart';
 import 'package:kover/utils/constants/kover_icons.dart';
 import 'package:kover/utils/logging.dart';
+import 'package:kover/widgets/context_menu/menu_decoration.dart';
 import 'package:kover/widgets/cards/cover_image.dart';
 import 'package:kover/widgets/util/async_value.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,6 +48,7 @@ class BookmarkPreviewCard extends ConsumerWidget {
 
     return ContextMenuRegion(
       contextMenu: ContextMenu(
+        boxDecoration: koverMenuDecoration(context),
         entries: <ContextMenuEntry>[
           MenuItem(
             label: Text(l.removeBookmark),

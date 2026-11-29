@@ -61,6 +61,7 @@ sealed class KoverIcons {
   // Appearance
   static const IconData animation = Icons.animation_sharp;
   static const IconData outline = LucideIcons.squareDashed;
+  static const IconData transparency = LucideIcons.blend;
   static const IconData theme = LucideIcons.palette;
   static const IconData systemTheme = LucideIcons.sunMoon;
   static const IconData lightTheme = LucideIcons.sun;
@@ -75,8 +76,6 @@ sealed class KoverIcons {
   static const IconData device = LucideIcons.hardDrive;
   static const IconData navbar = LucideIcons.ellipsis;
   static const IconData header = LucideIcons.listPlus;
-  static const IconData expandPanel = LucideIcons.panelLeftOpen;
-  static const IconData collapsePanel = LucideIcons.panelLeftClose;
   static const IconData chevronRight = LucideIcons.chevronRightDir;
   static const IconData chevronLeft = LucideIcons.chevronLeftDir;
   static const IconData arrowBack = LucideIcons.arrowLeftDir;

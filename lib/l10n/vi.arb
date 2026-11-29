@@ -339,5 +339,7 @@
     "searchAllSources": "Tìm trong tất cả nguồn",
     "noSearchResults": "Không có kết quả",
     "noCollections": "Chưa có bộ sưu tập nào",
-    "noReadingLists": "Chưa có danh sách đọc nào"
+    "noReadingLists": "Chưa có danh sách đọc nào",
+    "reduceTransparency": "Giảm độ trong suốt",
+    "reduceTransparencyDescription": "Dùng nền đặc thay cho hiệu ứng kính mờ ở thanh điều hướng và điều khiển nổi."
 }

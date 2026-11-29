@@ -15,6 +15,7 @@ import 'package:kover/riverpod/providers/router.dart';
 import 'package:kover/riverpod/providers/theme.dart';
 import 'package:kover/utils/constants/layout_constants.dart';
 import 'package:kover/utils/logging.dart';
+import 'package:kover/widgets/glass/glass_route_group.dart';
 import 'package:kover/widgets/util/async_value.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -132,137 +133,140 @@ class ReaderOverlay extends HookConsumerWidget {
             },
           );
 
-          final stack = Stack(
-            children: [
-              Positioned.fill(
-                child: Column(
-                  mainAxisSize: .min,
-                  children: [
-                    Expanded(child: child),
-                    if (data.showProgressBar &&
-                        data.reader.series.format == .epub)
-                      SubpageProgress(
+          final stack = GlassBackdropGroup(
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: Column(
+                    mainAxisSize: .min,
+                    children: [
+                      Expanded(child: child),
+                      if (data.showProgressBar &&
+                          data.reader.series.format == .epub)
+                        SubpageProgress(
+                              seriesId: seriesId,
+                              chapterId: chapterId,
+                              readingListId: readingListId,
+                            )
+                            .animate(
+                              target: uiVisible.value ? 0.0 : 1.0,
+                            )
+                            .fadeIn(duration: progressFadeDuration)
+                      else if (data.showProgressBar)
+                        ReaderProgress(
+                              seriesId: seriesId,
+                              chapterId: chapterId,
+                              readingListId: readingListId,
+                            )
+                            .animate(
+                              target: uiVisible.value ? 0.0 : 1.0,
+                            )
+                            .fadeIn(duration: progressFadeDuration),
+                    ],
+                  ),
+                ),
+                Positioned.fill(
+                  child: OverlayGestures(
+                    seriesId: seriesId,
+                    disableGestures: disableGestures,
+                    onCenterTap: () => uiVisible.value = !uiVisible.value,
+                    onLeftTap: onPreviousPage,
+                    onRightTap: onNextPage,
+                  ),
+                ),
+                Align(
+                  alignment: .topCenter,
+                  child:
+                      ReaderHeader(
                             seriesId: seriesId,
                             chapterId: chapterId,
                             readingListId: readingListId,
+                            hasDrawer: endDrawer != null,
+                          )
+                          .animate(target: uiVisible.value ? 1.0 : 0.0)
+                          .show(duration: 10.ms, maintain: false)
+                          .fadeIn(duration: overlayFadeDuration),
+                ),
+                Align(
+                  alignment: .bottomCenter,
+                  child:
+                      ChapterSnackbar(
+                            title: l.previousChapter(
+                              prevChapter.value?.title ?? '',
+                            ),
+                            onNavigate: () {
+                              log.debug(
+                                'navigating to previous chapter',
+                                attributes: {
+                                  'chapter_id': prevChapter.value?.id ?? 'null',
+                                },
+                              );
+                              ReaderRoute(
+                                seriesId: seriesId,
+                                chapterId: prevChapter.value!.id,
+                                readingListId: readingListId,
+                              ).replace(context);
+                            },
+                            onDismiss: snackbarDismissed.value
+                                ? null
+                                : () => snackbarDismissed.value = true,
                           )
                           .animate(
-                            target: uiVisible.value ? 0.0 : 1.0,
+                            target:
+                                shouldShowSnackbar &&
+                                    showSnackbar.value == .previous
+                                ? 1.0
+                                : 0.0,
                           )
-                          .fadeIn(duration: progressFadeDuration)
-                    else if (data.showProgressBar)
-                      ReaderProgress(
-                            seriesId: seriesId,
-                            chapterId: chapterId,
-                            readingListId: readingListId,
+                          .show(duration: 10.ms, maintain: false)
+                          .fade(duration: 100.ms)
+                          .animate(target: uiVisible.value ? 1.0 : 0.0)
+                          .moveY(
+                            end: -snackbarOffset,
+                            duration: overlayFadeDuration,
+                          ),
+                ),
+                Align(
+                  alignment: .bottomCenter,
+                  child:
+                      ChapterSnackbar(
+                            title: l.nextChapter(
+                              nextChapter.value?.title ?? '',
+                            ),
+                            onNavigate: () {
+                              log.debug(
+                                'navigating to next chapter',
+                                attributes: {
+                                  'chapter_id': nextChapter.value?.id ?? 'null',
+                                },
+                              );
+                              ReaderRoute(
+                                seriesId: seriesId,
+                                chapterId: nextChapter.value!.id,
+                                readingListId: readingListId,
+                              ).replace(context);
+                            },
+                            onDismiss: snackbarDismissed.value
+                                ? null
+                                : () => snackbarDismissed.value = true,
                           )
                           .animate(
-                            target: uiVisible.value ? 0.0 : 1.0,
+                            target:
+                                shouldShowSnackbar &&
+                                    showSnackbar.value == .next
+                                ? 1.0
+                                : 0.0,
                           )
-                          .fadeIn(duration: progressFadeDuration),
-                  ],
-                ),
-              ),
-              Positioned.fill(
-                child: OverlayGestures(
-                  seriesId: seriesId,
-                  disableGestures: disableGestures,
-                  onCenterTap: () => uiVisible.value = !uiVisible.value,
-                  onLeftTap: onPreviousPage,
-                  onRightTap: onNextPage,
-                ),
-              ),
-              Align(
-                alignment: .topCenter,
-                child:
-                    ReaderHeader(
-                          seriesId: seriesId,
-                          chapterId: chapterId,
-                          readingListId: readingListId,
-                          hasDrawer: endDrawer != null,
-                        )
-                        .animate(target: uiVisible.value ? 1.0 : 0.0)
-                        .show(duration: 10.ms, maintain: false)
-                        .fadeIn(duration: overlayFadeDuration),
-              ),
-              Align(
-                alignment: .bottomCenter,
-                child:
-                    ChapterSnackbar(
-                          title: l.previousChapter(
-                            prevChapter.value?.title ?? '',
+                          .show(duration: 10.ms, maintain: false)
+                          .fade(duration: overlayFadeDuration)
+                          .animate(target: uiVisible.value ? 1.0 : 0.0)
+                          .moveY(
+                            end: -snackbarOffset,
+                            duration: overlayFadeDuration,
                           ),
-                          onNavigate: () {
-                            log.debug(
-                              'navigating to previous chapter',
-                              attributes: {
-                                'chapter_id': prevChapter.value?.id ?? 'null',
-                              },
-                            );
-                            ReaderRoute(
-                              seriesId: seriesId,
-                              chapterId: prevChapter.value!.id,
-                              readingListId: readingListId,
-                            ).replace(context);
-                          },
-                          onDismiss: snackbarDismissed.value
-                              ? null
-                              : () => snackbarDismissed.value = true,
-                        )
-                        .animate(
-                          target:
-                              shouldShowSnackbar &&
-                                  showSnackbar.value == .previous
-                              ? 1.0
-                              : 0.0,
-                        )
-                        .show(duration: 10.ms, maintain: false)
-                        .fade(duration: 100.ms)
-                        .animate(target: uiVisible.value ? 1.0 : 0.0)
-                        .moveY(
-                          end: -snackbarOffset,
-                          duration: overlayFadeDuration,
-                        ),
-              ),
-              Align(
-                alignment: .bottomCenter,
-                child:
-                    ChapterSnackbar(
-                          title: l.nextChapter(
-                            nextChapter.value?.title ?? '',
-                          ),
-                          onNavigate: () {
-                            log.debug(
-                              'navigating to next chapter',
-                              attributes: {
-                                'chapter_id': nextChapter.value?.id ?? 'null',
-                              },
-                            );
-                            ReaderRoute(
-                              seriesId: seriesId,
-                              chapterId: nextChapter.value!.id,
-                              readingListId: readingListId,
-                            ).replace(context);
-                          },
-                          onDismiss: snackbarDismissed.value
-                              ? null
-                              : () => snackbarDismissed.value = true,
-                        )
-                        .animate(
-                          target:
-                              shouldShowSnackbar && showSnackbar.value == .next
-                              ? 1.0
-                              : 0.0,
-                        )
-                        .show(duration: 10.ms, maintain: false)
-                        .fade(duration: overlayFadeDuration)
-                        .animate(target: uiVisible.value ? 1.0 : 0.0)
-                        .moveY(
-                          end: -snackbarOffset,
-                          duration: overlayFadeDuration,
-                        ),
-              ),
-            ],
+                ),
+              ],
+            ),
           );
 
           final controls =

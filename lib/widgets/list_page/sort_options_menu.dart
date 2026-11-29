@@ -4,6 +4,7 @@ import 'package:kover/models/enums/sort_direction.dart';
 import 'package:kover/models/enums/order_by_option.dart';
 import 'package:kover/utils/constants/kover_icons.dart';
 import 'package:kover/widgets/context_menu/context_menu_button.dart';
+import 'package:kover/widgets/context_menu/menu_decoration.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Sort menu for unordered entities (series, collections, libraries) that do
@@ -35,6 +36,7 @@ class UnorderedSortMenu extends StatelessWidget {
     return ContextMenuButton(
       icon: _sortIcon(sortDirection),
       menu: _buildSortMenu(
+        context: context,
         l: l,
         sortDirection: sortDirection,
         onSortDirectionChanged: onSortDirectionChanged,
@@ -91,6 +93,7 @@ class OrderedSortMenu extends StatelessWidget {
     return ContextMenuButton(
       icon: _sortIcon(sortDirection),
       menu: _buildSortMenu(
+        context: context,
         l: l,
         sortDirection: sortDirection,
         onSortDirectionChanged: onSortDirectionChanged,
@@ -124,6 +127,7 @@ class OrderedSortMenu extends StatelessWidget {
 }
 
 ContextMenu _buildSortMenu({
+  required BuildContext context,
   required AppLocalizations l,
   required SortDirection sortDirection,
   required void Function(SortDirection) onSortDirectionChanged,
@@ -137,6 +141,7 @@ ContextMenu _buildSortMenu({
   final showDownloadedOnly =
       downloadedOnly != null && onDownloadedOnlyChanged != null;
   return ContextMenu(
+    boxDecoration: koverMenuDecoration(context),
     entries: <ContextMenuEntry>[
       if (showHideRead) ...[
         MenuItem(

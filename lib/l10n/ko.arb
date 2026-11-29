@@ -1014,5 +1014,7 @@
     "removeBookmark": "북마크 제거",
     "@removeBookmark": {
         "description": "Tooltip for removing a bookmark"
-    }
+    },
+    "reduceTransparency": "Reduce Transparency",
+    "reduceTransparencyDescription": "Uses solid backgrounds instead of the frosted glass effect on floating navigation and controls."
 }

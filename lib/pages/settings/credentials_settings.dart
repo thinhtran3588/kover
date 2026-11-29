@@ -104,9 +104,10 @@ class _CredentialsForm extends HookConsumerWidget {
                     .read(credentialsProvider.notifier)
                     .updateIgnoreCertificateValidation(value),
         ),
-        Row(
-          crossAxisAlignment: .center,
-          mainAxisAlignment: .spaceBetween,
+        // Full-width Save below the user, like the other settings buttons.
+        Column(
+          crossAxisAlignment: .stretch,
+          spacing: LayoutConstants.mediumPadding,
           children: [
             _User(loginStatus: loginStatus),
             FilledButton.icon(

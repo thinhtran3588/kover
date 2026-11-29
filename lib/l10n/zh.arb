@@ -697,5 +697,7 @@
     "availableDestinations": "可用目的地",
     "@availableDestinations": {
         "description": "Label for the available destinations section"
-    }
+    },
+    "reduceTransparency": "Reduce Transparency",
+    "reduceTransparencyDescription": "Uses solid backgrounds instead of the frosted glass effect on floating navigation and controls."
 }

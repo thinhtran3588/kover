@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:kover/generated/l10n/app_localizations.dart';
 import 'package:kover/riverpod/providers/reader/reader_navigation.dart';
 import 'package:kover/utils/constants/layout_constants.dart';
+import 'package:kover/widgets/glass/glass_surface.dart';
 import 'package:kover/widgets/util/async_value.dart';
 import 'package:pdfrx/pdfrx.dart';
 
@@ -39,66 +40,72 @@ class PdfTocDrawer extends HookConsumerWidget {
     );
 
     return Drawer(
-      child: Async(
-        asyncValue: nav,
-        data: (nav) {
-          final currentDestIndex = list.lastIndexWhere(
-            (item) => (item.node.dest?.pageNumber ?? 0) <= nav.currentPage,
-          );
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      shape: const RoundedRectangleBorder(),
+      child: GlassSurface(
+        edge: true,
+        child: Async(
+          asyncValue: nav,
+          data: (nav) {
+            final currentDestIndex = list.lastIndexWhere(
+              (item) => (item.node.dest?.pageNumber ?? 0) <= nav.currentPage,
+            );
 
-          WidgetsBinding.instance.addPostFrameCallback((_) async {
-            if (selectedKey.value?.currentContext != null &&
-                !hasScrolled.value) {
-              await Scrollable.ensureVisible(
-                selectedKey.value!.currentContext!,
-                alignment: 0.2,
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeInOut,
-              );
-              hasScrolled.value = true;
-            }
-          });
+            WidgetsBinding.instance.addPostFrameCallback((_) async {
+              if (selectedKey.value?.currentContext != null &&
+                  !hasScrolled.value) {
+                await Scrollable.ensureVisible(
+                  selectedKey.value!.currentContext!,
+                  alignment: 0.2,
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeInOut,
+                );
+                hasScrolled.value = true;
+              }
+            });
 
-          return SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: LayoutConstants.mediumPadding,
-              ),
-              child: SafeArea(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: LayoutConstants.smallPadding,
-                  crossAxisAlignment: .start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: LayoutConstants.mediumPadding,
+            return SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: LayoutConstants.mediumPadding,
+                ),
+                child: SafeArea(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: LayoutConstants.smallPadding,
+                    crossAxisAlignment: .start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: LayoutConstants.mediumPadding,
+                        ),
+                        child: Text(
+                          l.tableOfContents,
+                          style: Theme.of(context).textTheme.headlineMedium,
+                        ),
                       ),
-                      child: Text(
-                        l.tableOfContents,
-                        style: Theme.of(context).textTheme.headlineMedium,
+                      ...list.indexed.map(
+                        (entry) {
+                          final (index, item) = entry;
+                          return _TocEntry(
+                            index: index,
+                            currentDestIndex: currentDestIndex,
+                            controller: controller,
+                            item: item,
+                            onSelected: (key) {
+                              selectedKey.value = key;
+                            },
+                          );
+                        },
                       ),
-                    ),
-                    ...list.indexed.map(
-                      (entry) {
-                        final (index, item) = entry;
-                        return _TocEntry(
-                          index: index,
-                          currentDestIndex: currentDestIndex,
-                          controller: controller,
-                          item: item,
-                          onSelected: (key) {
-                            selectedKey.value = key;
-                          },
-                        );
-                      },
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

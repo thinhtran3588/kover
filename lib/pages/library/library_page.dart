@@ -86,6 +86,8 @@ class _KavitaView extends ConsumerWidget {
     final l = AppLocalizations.of(context);
 
     return RefreshIndicator(
+      // Below the app bar, which the body extends behind.
+      edgeOffset: MediaQuery.paddingOf(context).top,
       onRefresh: () => ref.read(syncManagerProvider.notifier).fullSync(),
       child: SeriesPage(
         title: l.allSeries,

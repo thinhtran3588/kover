@@ -7,6 +7,7 @@ import 'package:kover/riverpod/providers/series.dart';
 import 'package:kover/riverpod/providers/volume.dart';
 import 'package:kover/utils/constants/layout_constants.dart';
 import 'package:kover/widgets/cards/bookmark_preview_card.dart';
+import 'package:kover/widgets/glass/glass_app_bar.dart';
 import 'package:kover/widgets/lists/adaptive_sliver_grid.dart';
 import 'package:kover/widgets/util/async_value.dart';
 import 'package:kover/widgets/util/sliver_bottom_padding.dart';
@@ -72,7 +73,7 @@ class BookmarksGridPage extends ConsumerWidget {
     return Scaffold(
       body: CustomScrollView(
         slivers: [
-          SliverAppBar.large(title: Text(title)),
+          GlassLargeSliverAppBar(title: Text(title)),
           SliverSafeArea(
             top: false,
             bottom: false,
