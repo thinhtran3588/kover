@@ -956,12 +956,12 @@
     "@expandToEdgesDescription": {
         "description": "Description for the expand to edges reader setting"
     },
-    "unsupportedKavitaVersion": "Diese Version von Kover verwendet die API-Definition für Kavita {supported}. Einige Funktionen funktionieren möglicherweise nicht wie erwartet.",
+    "unsupportedKavitaVersion": "Diese Version von GemSignal Reader verwendet die API-Definition für Kavita {supported}. Einige Funktionen funktionieren möglicherweise nicht wie erwartet.",
     "@unsupportedKavitaVersion": {
-        "description": "Warning shown when the connected Kavita server version is not supported by this version of Kover",
+        "description": "Warning shown when the connected Kavita server version is not supported by this version of GemSignal Reader",
         "placeholders": {
             "supported": {
-                "description": "The Kavita version this version of Kover supports",
+                "description": "The Kavita version this version of GemSignal Reader supports",
                 "type": "String",
                 "example": "0.9.1.0"
             }

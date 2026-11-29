@@ -850,12 +850,12 @@
     "@invalidCertificateDescription": {
         "description": "Instructions shown when the server certificate cannot be validated"
     },
-    "unsupportedKavitaVersion": "This version of Kover uses the API definition for Kavita {supported}. Some features may not work as expected.",
+    "unsupportedKavitaVersion": "This version of GemSignal Reader uses the API definition for Kavita {supported}. Some features may not work as expected.",
     "@unsupportedKavitaVersion": {
-        "description": "Warning shown when the connected Kavita server version is not supported by this version of Kover",
+        "description": "Warning shown when the connected Kavita server version is not supported by this version of GemSignal Reader",
         "placeholders": {
             "supported": {
-                "description": "The Kavita version this version of Kover supports",
+                "description": "The Kavita version this version of GemSignal Reader supports",
                 "type": "String",
                 "example": "0.9.1.0"
             }
@@ -1419,7 +1419,7 @@
     "@driveSignedOutTitle": {
         "description": "Title shown when not signed in to Google Drive"
     },
-    "driveSignedOutDescription": "Kover only asks for read-only access. Books you open are downloaded to this device.",
+    "driveSignedOutDescription": "GemSignal Reader only asks for read-only access. Books you open are downloaded to this device.",
     "@driveSignedOutDescription": {
         "description": "Description shown when not signed in to Google Drive"
     },
@@ -1427,7 +1427,7 @@
     "@driveNotConfiguredTitle": {
         "description": "Title shown when the build has no Google OAuth client IDs"
     },
-    "driveNotConfiguredDescription": "Building Kover with Google OAuth client IDs enables browsing Google Drive. See docs/google-drive-setup.md.",
+    "driveNotConfiguredDescription": "Building GemSignal Reader with Google OAuth client IDs enables browsing Google Drive. See docs/google-drive-setup.md.",
     "@driveNotConfiguredDescription": {
         "description": "Description shown when the build has no Google OAuth client IDs"
     },

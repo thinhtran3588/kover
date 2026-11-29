@@ -774,12 +774,12 @@
     "@invalidCertificateDescription": {
         "description": "Instructions shown when the server certificate cannot be validated"
     },
-    "unsupportedKavitaVersion": "Esta versão do Kover usa a definição de API do Kavita {supported}. Alguns recursos podem não funcionar como esperado.",
+    "unsupportedKavitaVersion": "Esta versão do GemSignal Reader usa a definição de API do Kavita {supported}. Alguns recursos podem não funcionar como esperado.",
     "@unsupportedKavitaVersion": {
-        "description": "Warning shown when the connected Kavita server version is not supported by this version of Kover",
+        "description": "Warning shown when the connected Kavita server version is not supported by this version of GemSignal Reader",
         "placeholders": {
             "supported": {
-                "description": "The Kavita version this version of Kover supports",
+                "description": "The Kavita version this version of GemSignal Reader supports",
                 "type": "String",
                 "example": "0.9.1.0"
             }

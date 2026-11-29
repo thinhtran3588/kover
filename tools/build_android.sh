@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds signed release APKs, one per ABI, named Kover-<version>+<build>-<abi>.apk.
+# Builds signed release APKs, one per ABI, named GemSignalReader-<version>+<build>-<abi>.apk.
 #
 # Each run bumps the build number in pubspec.yaml once the build succeeds.
 # Signing comes from KOVER_KEYS_ENV (default ~/keys/kover-release.env), which
@@ -7,7 +7,7 @@
 # optionally, SENTRY_DSN. config/google_drive.json, when present, enables
 # Google Drive (see docs/google-drive-setup.md). Extra arguments go to `flutter build apk`, e.g.
 # `--target-platform android-arm64` to build only that ABI. Set UNIVERSAL=1 to
-# build a single APK with every ABI instead (Kover-<version>+<build>-universal.apk).
+# build a single APK with every ABI instead (GemSignalReader-<version>+<build>-universal.apk).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -61,7 +61,7 @@ for apk in "$out"/app-*release.apk; do
   abi="${abi%release.apk}"
   abi="${abi%-}"
   abi="${abi:-universal}"
-  target="$out/Kover-$version+$build-$abi.apk"
+  target="$out/GemSignalReader-$version+$build-$abi.apk"
   mv "$apk" "$target"
   echo "Built $target"
 done

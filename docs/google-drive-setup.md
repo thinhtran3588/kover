@@ -1,17 +1,17 @@
 # Google Drive setup
 
-Kover can browse your Google Drive and download EPUB, PDF and CBZ/ZIP books to the
+GemSignal Reader can browse your Google Drive and download EPUB, PDF and CBZ/ZIP books to the
 on-device library. Google requires every app to identify itself with OAuth client
-IDs, so Drive is **disabled until you create them**. Without them Kover builds and
+IDs, so Drive is **disabled until you create them**. Without them GemSignal Reader builds and
 runs normally and the Google Drive page shows "isn't set up in this build". Google
 Sign-In is never called in that case.
 
-Drive is available on Android and iOS only. Kover requests the read-only scope
+Drive is available on Android and iOS only. GemSignal Reader requests the read-only scope
 `https://www.googleapis.com/auth/drive.readonly`.
 
 ## 1. Create a Google Cloud project
 
-1. Open <https://console.cloud.google.com/> and create a project (for example "Kover").
+1. Open <https://console.cloud.google.com/> and create a project (for example "GemSignal Reader").
 2. Go to **APIs & Services > Library**, search for **Google Drive API** and click **Enable**.
 
 ## 2. Configure the OAuth consent screen
@@ -43,7 +43,7 @@ through Google Play services and needs it as the server client ID.
 
 Create a client of type **Android**:
 
-- Package name: `com.gemsinal.kover`
+- Package name: `com.gemsignal.read`
 - SHA-1 certificate fingerprint: one Android client per signing key, or add each key's
   SHA-1 (Google allows one SHA-1 per client, so create one client per key).
 
@@ -64,7 +64,7 @@ it by package name and signature. No `google-services.json` is needed.
 
 ### iOS
 
-Create a client of type **iOS** with bundle ID `com.rodonisi.kover` (check it in Xcode
+Create a client of type **iOS** with bundle ID `com.gemsignal.read` (check it in Xcode
 under Runner > Signing & Capabilities). Copy:
 
 - **Client ID** into `GOOGLE_IOS_CLIENT_ID`.
