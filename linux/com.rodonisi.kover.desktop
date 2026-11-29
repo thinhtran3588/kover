@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=Kover
+Name=GemSignal Reader
 Comment=An unofficial cross-platform Kavita frontend.
 Exec=kover
-Icon=com.rodonisi.kover
+Icon=com.gemsignal.read
 Terminal=false
 Categories=Network;
 Keywords=kavita;manga;comics;
-StartupWMClass=com.rodonisi.kover
+StartupWMClass=com.gemsignal.read

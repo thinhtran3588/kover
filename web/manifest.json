@@ -1,11 +1,11 @@
 {
-    "name": "Kover",
-    "short_name": "Kover",
+    "name": "GemSignal Reader",
+    "short_name": "GemSignal Reader",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#hexcode",
-    "theme_color": "#hexcode",
-    "description": "A new Flutter project.",
+    "background_color": "#2E1976",
+    "theme_color": "#2E1976",
+    "description": "A reader for Kavita, local and Google Drive books.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

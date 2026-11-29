@@ -2,7 +2,7 @@ name: kover
 description: "An unofficial cross-platform Kavita frontend."
 publish_to: "none" # Remove this line if you wish to publish to pub.dev
 
-version: 1.0.0+5
+version: 0.1.0+1
 
 environment:
   sdk: ^3.13.0
@@ -92,9 +92,9 @@ flutter:
     - assets/icon/icon.png
 
 msix_config:
-  display_name: Kover
-  publisher_display_name: rodonisi
-  identity_name: com.rodonisi.kover
+  display_name: GemSignal Reader
+  publisher_display_name: GemSignal
+  identity_name: com.gemsignal.read
   logo_path: assets/icon/icon.png
   capabilities: internetClient,privateNetworkClientServer
 

@@ -53,7 +53,7 @@ class App extends ConsumerWidget {
         child: Async(
           asyncValue: theme,
           data: (theme) => MaterialApp.router(
-            title: 'Kover',
+            title: 'GemSignal Reader',
             debugShowCheckedModeBanner: false,
             theme: theme.lightTheme,
             darkTheme: theme.darkTheme,
@@ -96,7 +96,7 @@ class AppLoading extends StatelessWidget {
     final theme = const ThemeModel();
 
     return MaterialApp(
-      title: 'Kover',
+      title: 'GemSignal Reader',
       debugShowCheckedModeBanner: false,
       theme: theme.lightTheme,
       darkTheme: theme.darkTheme,
