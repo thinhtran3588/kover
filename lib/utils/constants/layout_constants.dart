@@ -56,4 +56,8 @@ sealed class LayoutBreakpoints {
   static const double medium = 840.0;
   static const double expanded = 1200.0;
   static const double large = 1600.0;
+
+  /// Viewports shorter than this (landscape phones and short tablets) use a
+  /// side navigation rail instead of the bottom navigation bar.
+  static const double shortHeight = 600.0;
 }
