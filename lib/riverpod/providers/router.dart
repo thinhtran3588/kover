@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kover/pages/download_queue/download_queue_page.dart';
 import 'package:kover/models/enums/reading_source.dart';
+import 'package:kover/pages/google_drive/drive_downloads_page.dart';
 import 'package:kover/pages/google_drive/google_drive_page.dart';
 import 'package:kover/pages/library/library_page.dart';
 import 'package:kover/pages/libraries_page/libraries_page.dart';
@@ -109,6 +110,7 @@ GoRouter router(Ref ref) {
             ),
             TypedGoRoute<BookmarksRoute>(path: 'bookmarks'),
             TypedGoRoute<DownloadQueueRoute>(path: 'download-queue'),
+            TypedGoRoute<DriveDownloadsRoute>(path: 'drive-downloads'),
             TypedGoRoute<GoogleDriveRoute>(
               path: 'drive',
               routes: [
@@ -179,6 +181,14 @@ class LibraryRoute extends GoRouteData with $LibraryRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) =>
       LibraryPage(source: source);
+}
+
+class DriveDownloadsRoute extends GoRouteData with $DriveDownloadsRoute {
+  const DriveDownloadsRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const DriveDownloadsPage();
 }
 
 class GoogleDriveRoute extends GoRouteData with $GoogleDriveRoute {

@@ -1554,5 +1554,9 @@
     },
     "@reduceTransparencyDescription": {
         "description": "Description for the reduce transparency setting"
+    },
+    "signIn": "Sign in",
+    "@signIn": {
+        "description": "Button that signs in to Google Drive from a header"
     }
 }

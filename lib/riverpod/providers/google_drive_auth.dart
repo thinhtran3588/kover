@@ -86,7 +86,15 @@ class GoogleDriveAuth extends _$GoogleDriveAuth {
 
   /// Downloaded books stay on the device.
   Future<void> signOut() async {
-    await GoogleSignIn.instance.disconnect();
+    try {
+      await GoogleSignIn.instance.signOut();
+    } catch (e, stacktrace) {
+      log.error(
+        'failed to sign out of google drive',
+        error: e,
+        stacktrace: stacktrace,
+      );
+    }
     _account = null;
     state = const AsyncData(.signedOut());
   }

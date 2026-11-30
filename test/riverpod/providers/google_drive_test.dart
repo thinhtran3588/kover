@@ -27,7 +27,7 @@ class _FakeDrive implements GoogleDriveRepository {
 }
 
 class _FakeLibrary implements LocalLibraryRepository {
-  final LocalImportResult result;
+  LocalImportResult result;
   String? path;
   String? name;
   LocalBookSource? source;
@@ -87,7 +87,9 @@ void main() {
       expect(library.source, LocalBookSource.googleDrive);
       expect(library.remoteId, 'f1');
       expect(
-        states.any((s) => s['f1'] == const DriveDownloadState.downloading(0.5)),
+        states.any(
+          (s) => s['f1'] == const DriveDownloadState.downloading(item, 0.5),
+        ),
         isTrue,
       );
       expect(c.read(driveDownloadsProvider), isEmpty);
@@ -103,5 +105,39 @@ void main() {
 
     expect(id, isNull);
     expect(c.read(driveDownloadsProvider)['f1'], isA<DriveDownloadFailed>());
+  });
+
+  test('keeps the item in the failed entry', () async {
+    final c = container(_FakeLibrary(const .failed('boom')));
+
+    await c.read(driveDownloadsProvider.notifier).download(item);
+
+    expect(
+      (c.read(driveDownloadsProvider)['f1'] as DriveDownloadFailed).item.name,
+      'book.epub',
+    );
+  });
+
+  test('retry downloads a failed item again', () async {
+    final library = _FakeLibrary(const .failed('boom'));
+    final c = container(library);
+    final notifier = c.read(driveDownloadsProvider.notifier);
+    await notifier.download(item);
+    library.result = const .imported(9);
+
+    final id = await notifier.retry('f1');
+
+    expect(id, 9);
+    expect(c.read(driveDownloadsProvider), isEmpty);
+  });
+
+  test('cancelAll dismisses failed entries', () async {
+    final c = container(_FakeLibrary(const .failed('boom')));
+    final notifier = c.read(driveDownloadsProvider.notifier);
+    await notifier.download(item);
+
+    notifier.cancelAll();
+
+    expect(c.read(driveDownloadsProvider), isEmpty);
   });
 }

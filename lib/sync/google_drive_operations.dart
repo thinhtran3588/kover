@@ -14,14 +14,11 @@ class GoogleDriveOperations {
 
   static const _folderMimeType = 'application/vnd.google-apps.folder';
 
+  /// Folders and uploaded files. Drive's MIME type for a book depends on the
+  /// uploader, so books are picked by extension in [filterItems].
   static const _typeFilter =
       "mimeType = '$_folderMimeType' or "
-      "mimeType = 'application/epub+zip' or "
-      "mimeType = 'application/pdf' or "
-      "mimeType = 'application/zip' or "
-      "mimeType = 'application/x-cbz' or "
-      "mimeType = 'application/vnd.comicbook+zip' or "
-      "name contains '.cbz' or name contains '.epub'";
+      "not mimeType contains 'application/vnd.google-apps.'";
 
   final drive.DriveApi _api;
 

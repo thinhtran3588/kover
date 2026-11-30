@@ -103,6 +103,14 @@ fvm flutter build ios --dart-define-from-file=config/google_drive.json
 
 `tools/build_android.sh` passes the file automatically when it exists.
 
+## Usage
+
+- Sign in or out from Settings, or from the Sign in button and account menu in the header of
+  the Library Google Drive tab and the Drive browser.
+- Tap a book in the browser to download it. Downloaded books are listed on the Drive tab;
+  its Download Queue chip shows downloads in progress and failed ones (retry or cancel).
+- Downloaded books stay on the device and remain readable after you sign out.
+
 ## Troubleshooting
 
 - **"Not set up" in the add books sheet**: the build has no client ID for this platform.

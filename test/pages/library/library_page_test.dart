@@ -14,6 +14,7 @@ import 'package:kover/riverpod/providers/theme.dart' hide Theme;
 import 'package:kover/utils/constants/kover_icons.dart';
 import 'package:kover/widgets/actions_app_bar/search_button.dart';
 import 'package:kover/widgets/details/filter_input_field.dart';
+import 'package:kover/widgets/sources/drive_account_button.dart';
 import 'package:kover/widgets/list_page/list_layout_toggle_button.dart';
 import 'package:kover/widgets/lists/cover_list_entry.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,8 +36,12 @@ class _FakeSettings extends GeneralSettings {
 }
 
 class _FakeAuth extends GoogleDriveAuth {
+  final DriveAuthState initial;
+
+  _FakeAuth([this.initial = const .notConfigured()]);
+
   @override
-  Future<DriveAuthState> build() async => const .notConfigured();
+  Future<DriveAuthState> build() async => initial;
 }
 
 LocalBookModel _book(int id, String title) {
@@ -64,6 +69,7 @@ void main() {
     WidgetTester tester, {
     ReadingSource? initial,
     List<ReadingSource>? saved,
+    DriveAuthState auth = const .notConfigured(),
   }) async {
     tester.view.physicalSize = const Size(600, 1200);
     tester.view.devicePixelRatio = 1;
@@ -76,7 +82,7 @@ void main() {
           generalSettingsProvider.overrideWith(
             () => _FakeSettings(initial, saved ?? []),
           ),
-          googleDriveAuthProvider.overrideWith(_FakeAuth.new),
+          googleDriveAuthProvider.overrideWith(() => _FakeAuth(auth)),
           localBooksProvider(source: LocalBookSource.device).overrideWith(
             (_) => Stream.value([_book(1, 'Dune'), _book(2, 'Emma')]),
           ),
@@ -207,6 +213,25 @@ void main() {
 
     expect(find.text('Not set up'), findsOneWidget);
     expect(find.byType(LocalBookCard), findsNothing);
+  });
+
+  testWidgets('the Google Drive tab has a downloads chip and sign out', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      initial: ReadingSource.googleDrive,
+      auth: const .signedIn(email: 'me@example.com'),
+    );
+
+    expect(find.widgetWithText(ActionChip, 'Download Queue'), findsOneWidget);
+    expect(find.byType(DriveAccountButton), findsOneWidget);
+
+    await tester.tap(find.byType(PopupMenuButton<void>));
+    await tester.pumpAndSettle();
+
+    expect(find.text('me@example.com'), findsOneWidget);
+    expect(find.text('Sign out'), findsOneWidget);
   });
 
   testWidgets('swiping switches tabs', (tester) async {

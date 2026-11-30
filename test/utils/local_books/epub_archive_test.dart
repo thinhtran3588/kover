@@ -114,6 +114,31 @@ void main() {
       expect(archive.readCover(), _png);
     });
 
+    test('reads a package document with namespace prefixes', () {
+      final prefixed = _opf
+          .replaceAll('<package', '<opf:package')
+          .replaceAll('</package', '</opf:package')
+          .replaceAllMapped(
+            RegExp(r'<(/?)(metadata|manifest|item|spine|itemref)\b'),
+            (m) => '<${m[1]}opf:${m[2]}',
+          );
+      final archive = Archive()
+        ..add(ArchiveFile.string('META-INF/container.xml', _container))
+        ..add(ArchiveFile.string('OEBPS/content.opf', prefixed))
+        ..add(ArchiveFile.string('OEBPS/text/ch1.xhtml', _ch1))
+        ..add(ArchiveFile.string('OEBPS/text/ch2.xhtml', _ch2));
+      final path = p.join(tempDir.path, 'prefixed.epub');
+      File(path).writeAsBytesSync(ZipEncoder().encodeBytes(archive));
+      final epub = EpubArchive.open(path);
+      addTearDown(epub.close);
+
+      final info = epub.readInfo();
+
+      expect(prefixed, contains('<opf:itemref'));
+      expect(info.title, 'Test Book');
+      expect(info.spine, ['OEBPS/text/ch1.xhtml', 'OEBPS/text/ch2.xhtml']);
+    });
+
     test('reads the table of contents, dropping unmapped entries', () {
       final archive = EpubArchive.open(epubPath);
       addTearDown(archive.close);
