@@ -31,6 +31,9 @@ Future<void> importBooks(BuildContext context, WidgetRef ref) async {
     ..showSnackBar(
       SnackBar(
         content: Text(parts.join(' · ')),
+        // A snack bar with an action stays until dismissed unless told not to.
+        persist: false,
+        duration: const Duration(seconds: 5),
         action: openId == null
             ? null
             : SnackBarAction(

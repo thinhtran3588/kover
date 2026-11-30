@@ -15,8 +15,11 @@ void main() {
     test('folder query restricts to the parent and supported types', () {
       final q = GoogleDriveOperations.folderQuery('abc');
       expect(q, startsWith("'abc' in parents and trashed = false"));
-      expect(q, contains("mimeType = 'application/epub+zip'"));
-      expect(q, contains("name contains '.cbz'"));
+      expect(q, contains("mimeType = 'application/vnd.google-apps.folder'"));
+      expect(
+        q,
+        contains("not mimeType contains 'application/vnd.google-apps.'"),
+      );
     });
 
     test('search query escapes the text', () {

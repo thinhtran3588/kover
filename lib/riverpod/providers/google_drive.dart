@@ -66,9 +66,14 @@ Future<Directory> driveTempDirectory(Ref ref) => getTemporaryDirectory();
 @freezed
 sealed class DriveDownloadState with _$DriveDownloadState {
   /// [progress] is null while queued or when the size is unknown.
-  const factory DriveDownloadState.downloading(double? progress) =
-      DriveDownloading;
-  const factory DriveDownloadState.failed(String message) = DriveDownloadFailed;
+  const factory DriveDownloadState.downloading(
+    DriveItemModel item,
+    double? progress,
+  ) = DriveDownloading;
+  const factory DriveDownloadState.failed(
+    DriveItemModel item,
+    String message,
+  ) = DriveDownloadFailed;
 }
 
 /// Downloads Drive books and imports them into the on-device library. The
@@ -96,7 +101,7 @@ class DriveDownloads extends _$DriveDownloads {
     if (state[item.id] is DriveDownloading) return null;
 
     final token = _tokens[item.id] = CancellationToken();
-    _set(item.id, const .downloading(null));
+    _set(item.id, .downloading(item, null));
 
     File? temp;
     try {
@@ -123,7 +128,7 @@ class DriveDownloads extends _$DriveDownloads {
                     progress - current.progress! < 0.01) {
                   return;
                 }
-                _set(item.id, .downloading(progress));
+                _set(item.id, .downloading(item, progress));
               },
             );
       });
@@ -147,7 +152,7 @@ class DriveDownloads extends _$DriveDownloads {
       return null;
     } catch (e, stacktrace) {
       log.error('drive download failed', error: e, stacktrace: stacktrace);
-      _set(item.id, .failed(e.toString()));
+      _set(item.id, .failed(item, e.toString()));
       return null;
     } finally {
       _tokens.remove(item.id);
@@ -155,5 +160,21 @@ class DriveDownloads extends _$DriveDownloads {
     }
   }
 
-  void cancel(String id) => _tokens[id]?.cancel();
+  void cancel(String id) {
+    _tokens[id]?.cancel();
+    // A failed download has no token, so it is just dismissed.
+    if (state[id] is DriveDownloadFailed) _set(id, null);
+  }
+
+  void cancelAll() {
+    for (final id in state.keys.toList()) {
+      cancel(id);
+    }
+  }
+
+  Future<int?> retry(String id) async {
+    final current = state[id];
+    if (current is! DriveDownloadFailed) return null;
+    return download(current.item);
+  }
 }

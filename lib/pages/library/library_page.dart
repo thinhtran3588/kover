@@ -8,6 +8,7 @@ import 'package:kover/pages/series_page/series_page.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:kover/riverpod/managers/download_manager/download_manager.dart';
 import 'package:kover/riverpod/managers/sync_manager/sync_manager.dart';
+import 'package:kover/riverpod/providers/google_drive.dart';
 import 'package:kover/riverpod/providers/router.dart';
 import 'package:kover/riverpod/providers/settings/credentials.dart';
 import 'package:kover/riverpod/providers/settings/general_settings.dart';
@@ -16,6 +17,7 @@ import 'package:kover/utils/constants/layout_constants.dart';
 import 'package:kover/widgets/actions_app_bar/search_button.dart';
 import 'package:kover/widgets/actions_app_bar/sync_button.dart';
 import 'package:kover/widgets/list_page/series_view_actions.dart';
+import 'package:kover/widgets/sources/drive_account_button.dart';
 import 'package:kover/widgets/sources/source_gate.dart';
 import 'package:kover/widgets/sources/source_tabs_scaffold.dart';
 import 'package:kover/widgets/util/async_value.dart';
@@ -43,9 +45,15 @@ class LibraryPage extends ConsumerWidget {
             fallback: const SizedBox.shrink(),
             child: switch (source) {
               .kavita => const SeriesViewActions(scope: .library),
-              .googleDrive => const LocalViewActions(
-                source: LocalBookSource.googleDrive,
-                favoritesOnly: false,
+              .googleDrive => const Row(
+                mainAxisSize: .min,
+                children: [
+                  DriveAccountButton(),
+                  LocalViewActions(
+                    source: LocalBookSource.googleDrive,
+                    favoritesOnly: false,
+                  ),
+                ],
               ),
               .device => const LocalViewActions(
                 source: LocalBookSource.device,
@@ -65,6 +73,7 @@ class LibraryPage extends ConsumerWidget {
             .googleDrive => const LocalBooksView(
               source: LocalBookSource.googleDrive,
               showFilter: false,
+              header: _DriveLinks(),
             ),
             .device => const LocalBooksView(
               source: LocalBookSource.device,
@@ -164,6 +173,40 @@ class _KavitaLinks extends ConsumerWidget {
                 : const Icon(KoverIcons.download),
             label: Text(l.downloads),
             onPressed: () => const DownloadQueueRoute().push(context),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shortcuts to the Google Drive pages that have no tab of their own.
+class _DriveLinks extends ConsumerWidget {
+  const _DriveLinks();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final isDownloading = ref.watch(
+      driveDownloadsProvider.select(
+        (state) => state.values.any((s) => s is DriveDownloading),
+      ),
+    );
+
+    return SingleChildScrollView(
+      scrollDirection: .horizontal,
+      padding: LayoutConstants.smallEdgeInsets,
+      child: Row(
+        spacing: LayoutConstants.smallPadding,
+        children: [
+          ActionChip(
+            avatar: isDownloading
+                ? const Icon(KoverIcons.downloading)
+                      .animate(onPlay: (controller) => controller.repeat())
+                      .rotate(duration: 1500.ms)
+                : const Icon(KoverIcons.download),
+            label: Text(l.downloadQueue),
+            onPressed: () => const DriveDownloadsRoute().push(context),
           ),
         ],
       ),

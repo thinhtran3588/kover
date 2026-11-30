@@ -31,11 +31,15 @@ class LocalBooksView extends HookConsumerWidget {
   final bool favoritesOnly;
   final bool showFilter;
 
+  /// Shown above the books.
+  final Widget? header;
+
   const LocalBooksView({
     super.key,
     required this.source,
     this.favoritesOnly = false,
     this.showFilter = true,
+    this.header,
   });
 
   @override
@@ -91,6 +95,7 @@ class LocalBooksView extends HookConsumerWidget {
           SliverToBoxAdapter(
             child: SizedBox(height: MediaQuery.paddingOf(context).top),
           ),
+          if (header != null) SliverToBoxAdapter(child: header),
           if (isDevice)
             SliverToBoxAdapter(child: _ImportProgress(progress: progress)),
           AsyncSliver(

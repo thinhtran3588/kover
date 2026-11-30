@@ -67,11 +67,17 @@ class EpubArchive {
     xml.replaceAllMapped(_selfClosing, (m) => '<${m[1]}${m[2]}></${m[1]}>'),
   );
 
+  /// The elements called [name], also when written with a namespace prefix
+  /// such as `<opf:item>`.
   static Iterable<Element> _named(Node node, String name) =>
       (node is Document
               ? node.querySelectorAll('*')
               : (node as Element).querySelectorAll('*'))
-          .where((e) => e.localName == name);
+          .where(
+            (e) =>
+                e.localName == name ||
+                (e.localName?.endsWith(':$name') ?? false),
+          );
 
   static String? _attribute(Element element, String name) {
     for (final entry in element.attributes.entries) {

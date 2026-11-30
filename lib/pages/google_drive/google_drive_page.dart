@@ -15,6 +15,7 @@ import 'package:kover/sync/google_drive_operations.dart';
 import 'package:kover/utils/constants/kover_icons.dart';
 import 'package:kover/utils/constants/layout_constants.dart';
 import 'package:kover/utils/extensions/int.dart';
+import 'package:kover/widgets/sources/drive_account_button.dart';
 import 'package:kover/widgets/util/async_value.dart';
 import 'package:kover/widgets/util/sliver_bottom_padding.dart';
 import 'package:material_ui/material_ui.dart';
@@ -61,21 +62,7 @@ class DriveBrowserPage extends HookConsumerWidget {
                 if (!searching.value) controller.clear();
               },
             ),
-          if (signedIn && _isRoot)
-            PopupMenuButton<void>(
-              icon: const Icon(KoverIcons.cloud),
-              itemBuilder: (context) => [
-                PopupMenuItem(
-                  enabled: false,
-                  child: Text((auth.value as DriveSignedIn).email),
-                ),
-                PopupMenuItem(
-                  onTap: () =>
-                      ref.read(googleDriveAuthProvider.notifier).signOut(),
-                  child: Text(l.signOutGoogle),
-                ),
-              ],
-            ),
+          if (_isRoot) const DriveAccountButton(),
         ],
       ),
       body: Async(
@@ -262,6 +249,9 @@ class _DriveTile extends ConsumerWidget {
       ..showSnackBar(
         SnackBar(
           content: Text(l.downloadedBook(item.name)),
+          // A snack bar with an action stays until dismissed unless told not to.
+          persist: false,
+          duration: const Duration(seconds: 5),
           action: SnackBarAction(
             label: l.open,
             onPressed: () {

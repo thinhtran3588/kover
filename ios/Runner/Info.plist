@@ -34,7 +34,7 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<!-- Google Sign-In: replace with the reversed iOS client ID, see docs/google-drive-setup.md -->
-				<string>com.googleusercontent.apps.REPLACE_WITH_IOS_CLIENT_ID_PREFIX</string>
+				<string>com.googleusercontent.apps.936240555267-ejijjs902r4qc33a0qt731p1pmtu319c</string>
 			</array>
 		</dict>
 	</array>
