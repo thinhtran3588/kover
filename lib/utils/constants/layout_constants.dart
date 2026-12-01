@@ -60,4 +60,9 @@ sealed class LayoutBreakpoints {
   /// Viewports shorter than this (landscape phones and short tablets) use a
   /// side navigation rail instead of the bottom navigation bar.
   static const double shortHeight = 600.0;
+
+  /// Landscape on a short screen: the side rail replaces the bottom bar and
+  /// headers are kept to a single row.
+  static bool isShortLandscape(Size size) =>
+      size.width > size.height && size.height < shortHeight;
 }

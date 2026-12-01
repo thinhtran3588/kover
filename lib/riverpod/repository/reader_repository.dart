@@ -49,6 +49,9 @@ class ReaderRepository {
         .map(ChapterModel.fromDatabaseModel);
   }
 
+  /// Watch the series and time of the most recently read progress entry
+  Stream<(int, DateTime)?> watchLastRead() => _db.readerDao.watchLastRead();
+
   /// Watch reading progress percent for continue points of [seriesId]
   Stream<double> watchContinuePointProgress({required int seriesId}) {
     return _db.readerDao.watchContinuePointProgress(seriesId: seriesId);

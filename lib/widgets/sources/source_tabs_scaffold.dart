@@ -3,6 +3,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:kover/generated/l10n/app_localizations.dart';
 import 'package:kover/models/enums/reading_source.dart';
 import 'package:kover/riverpod/providers/settings/credentials.dart';
+import 'package:kover/utils/constants/layout_constants.dart';
 import 'package:kover/utils/extensions/reading_source.dart';
 import 'package:kover/widgets/glass/glass_app_bar.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,6 +18,9 @@ class SourceTabsScaffold extends HookConsumerWidget {
   final Widget Function(ReadingSource source) tabBuilder;
   final List<Widget>? actions;
 
+  /// Floats at the bottom left of every tab.
+  final Widget? floatingActionButton;
+
   /// Actions of the selected tab, shown before [actions].
   final List<Widget> Function(ReadingSource source)? tabActions;
 
@@ -29,6 +33,7 @@ class SourceTabsScaffold extends HookConsumerWidget {
     this.savedSource,
     this.actions,
     this.tabActions,
+    this.floatingActionButton,
   });
 
   @override
@@ -72,23 +77,32 @@ class SourceTabsScaffold extends HookConsumerWidget {
 
     useListenable(controller);
 
+    // On short landscape screens the side rail already names the page, so the
+    // tabs take the title's place and the header stays one row tall.
+    final shortLandscape = LayoutBreakpoints.isShortLandscape(
+      MediaQuery.sizeOf(context),
+    );
+    final tabBar = TabBar(
+      controller: controller,
+      tabs: [
+        for (final source in ReadingSource.values)
+          Tab(text: source.getLabel(l)),
+      ],
+    );
+
     return Scaffold(
       // Tab bodies pad their top by the app bar height.
       extendBodyBehindAppBar: true,
+      floatingActionButton: floatingActionButton,
+      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
       appBar: AppBar(
         flexibleSpace: const GlassScrolledUnderBackground(),
-        title: Text(title),
+        title: shortLandscape ? tabBar : Text(title),
         actions: [
           ...?tabActions?.call(ReadingSource.values[controller.index]),
           ...?actions,
         ],
-        bottom: TabBar(
-          controller: controller,
-          tabs: [
-            for (final source in ReadingSource.values)
-              Tab(text: source.getLabel(l)),
-          ],
-        ),
+        bottom: shortLandscape ? null : tabBar,
       ),
       body: TabBarView(
         controller: controller,

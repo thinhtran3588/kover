@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_context_menu/flutter_context_menu.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -70,12 +72,21 @@ class LocalBooksView extends HookConsumerWidget {
           // Lift the button above the floating navigation bar.
           : Padding(
               padding: EdgeInsets.only(
-                bottom: MediaQuery.paddingOf(context).bottom,
+                // Only the floating bar's height: the Scaffold already keeps
+                // the button clear of the system inset, and the side rail adds
+                // nothing at the bottom.
+                bottom: math.max(
+                  0,
+                  MediaQuery.paddingOf(context).bottom -
+                      MediaQuery.viewPaddingOf(context).bottom,
+                ),
               ),
               child: GlassSurface(
                 borderRadius: const BorderRadius.all(Radius.circular(28.0)),
                 child: FloatingActionButton.extended(
                   backgroundColor: Colors.transparent,
+                  // The default onPrimaryContainer is too pale on light glass.
+                  foregroundColor: Theme.of(context).colorScheme.primary,
                   elevation: 0,
                   focusElevation: 0,
                   hoverElevation: 0,

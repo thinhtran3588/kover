@@ -54,7 +54,7 @@ You need the SHA-1 of **both** keys:
 keytool -list -v -keystore ~/.android/debug.keystore \
   -alias androiddebugkey -storepass android -keypass android
 
-# Release keystore (used by tools/build_android.sh)
+# Release keystore (used by tools/build_android.sh and tools/build_android_bundle.sh)
 source ~/keys/kover-release.env   # exports KEYSTORE_PATH, KEY_ALIAS, ...
 keytool -list -v -keystore "$KEYSTORE_PATH" -alias "$KEY_ALIAS"
 ```
@@ -101,7 +101,7 @@ fvm flutter run --dart-define-from-file=config/google_drive.json
 fvm flutter build ios --dart-define-from-file=config/google_drive.json
 ```
 
-`tools/build_android.sh` passes the file automatically when it exists.
+`tools/build_android.sh` and `tools/build_android_bundle.sh` pass the file automatically when it exists.
 
 ## Usage
 

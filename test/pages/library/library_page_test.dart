@@ -8,6 +8,7 @@ import 'package:kover/pages/library/library_page.dart';
 import 'package:kover/pages/local_library/local_book_card.dart';
 import 'package:kover/riverpod/providers/google_drive_auth.dart';
 import 'package:kover/riverpod/providers/local_library.dart';
+import 'package:kover/riverpod/providers/reader.dart';
 import 'package:kover/riverpod/providers/settings/credentials.dart';
 import 'package:kover/riverpod/providers/settings/general_settings.dart';
 import 'package:kover/riverpod/providers/theme.dart' hide Theme;
@@ -70,6 +71,7 @@ void main() {
     ReadingSource? initial,
     List<ReadingSource>? saved,
     DriveAuthState auth = const .notConfigured(),
+    LastReadBook? lastRead,
   }) async {
     tester.view.physicalSize = const Size(600, 1200);
     tester.view.devicePixelRatio = 1;
@@ -93,6 +95,7 @@ void main() {
             (_) => Stream.value(const []),
           ),
           localBookCoverProvider.overrideWith((_, _) async => null),
+          lastReadBookProvider.overrideWith((_) async => lastRead),
           themeProvider.overrideWithBuild(
             (_, _) async => const ThemeModel(reduceAnimations: true),
           ),
@@ -120,6 +123,40 @@ void main() {
     expect(find.widgetWithText(Tab, 'Google Drive'), findsOneWidget);
     expect(find.widgetWithText(Tab, 'On this device'), findsOneWidget);
     expect(find.byType(LocalBookCard), findsNWidgets(2));
+  });
+
+  testWidgets('resumes the last read EPUB with a read aloud shortcut', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      lastRead: (
+        seriesId: -1,
+        chapterId: -1,
+        title: 'Dune',
+        format: .epub,
+        at: DateTime(2026),
+      ),
+    );
+
+    expect(find.byTooltip('Continue Reading: Dune'), findsOneWidget);
+    expect(find.byTooltip('Read aloud'), findsOneWidget);
+  });
+
+  testWidgets('offers no read aloud shortcut for a PDF', (tester) async {
+    await pumpPage(
+      tester,
+      lastRead: (
+        seriesId: -1,
+        chapterId: -1,
+        title: 'Dune',
+        format: .pdf,
+        at: DateTime(2026),
+      ),
+    );
+
+    expect(find.byTooltip('Continue Reading: Dune'), findsOneWidget);
+    expect(find.byTooltip('Read aloud'), findsNothing);
   });
 
   testWidgets('offers search without a Kavita server and no filter', (
