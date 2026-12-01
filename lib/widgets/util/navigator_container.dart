@@ -72,9 +72,9 @@ class NavigatorContainer extends ConsumerWidget {
     // short tablets), where a bottom bar would eat too much vertical space.
     // Everything else, including portrait tablets and desktops, gets the
     // bottom navigation bar.
-    final size = MediaQuery.sizeOf(context);
-    final useRail =
-        size.width > size.height && size.height < LayoutBreakpoints.shortHeight;
+    final useRail = LayoutBreakpoints.isShortLandscape(
+      MediaQuery.sizeOf(context),
+    );
 
     if (useRail) {
       return _ExpandedNavigationLayout(

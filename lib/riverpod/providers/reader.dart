@@ -1,7 +1,11 @@
 import 'package:kover/models/chapter_model.dart';
+import 'package:kover/models/enums/format.dart';
 import 'package:kover/models/progress_model.dart';
 import 'package:kover/riverpod/managers/sync_manager/sync_manager.dart';
 import 'package:kover/riverpod/providers/connectivity.dart';
+import 'package:kover/riverpod/providers/local_library.dart';
+import 'package:kover/riverpod/providers/series.dart';
+import 'package:kover/riverpod/providers/settings/credentials.dart';
 import 'package:kover/riverpod/repository/download_repository.dart';
 import 'package:kover/riverpod/repository/reader_repository.dart';
 import 'package:kover/utils/extensions/int.dart';
@@ -80,6 +84,66 @@ Stream<bool> canReadVolume(Ref ref, int volumeId) {
   return repo
       .watchIsChapterDownloaded(chapterId: chapter.id)
       .map((isDownloaded) => isDownloaded || hasConnection);
+}
+
+/// The book to resume: the one read most recently, from any source.
+typedef LastReadBook = ({
+  int seriesId,
+  int chapterId,
+  String title,
+  Format format,
+  DateTime at,
+});
+
+/// Watch the series and time of the most recent Kavita progress.
+@riverpod
+Stream<(int, DateTime)?> kavitaLastRead(Ref ref) {
+  return ref.watch(readerRepositoryProvider).watchLastRead();
+}
+
+/// The book read most recently, among the on-device and Kavita books.
+/// Null when nothing has been started.
+@riverpod
+Future<LastReadBook?> lastReadBook(Ref ref) async {
+  LastReadBook? last;
+
+  // Checked first, so no Kavita database is needed without a server.
+  if (ref.watch(loginStatusProvider) == .loggedIn) {
+    final kavita = await ref.watch(kavitaLastReadProvider.future);
+    if (kavita != null) {
+      final (seriesId, at) = kavita;
+      final series = await ref.watch(
+        seriesProvider(seriesId: seriesId).future,
+      );
+      final chapter = await ref.watch(
+        continuePointProvider(seriesId: seriesId).future,
+      );
+      last = (
+        seriesId: seriesId,
+        chapterId: chapter.id,
+        title: series.name,
+        format: series.format,
+        at: at,
+      );
+    }
+  }
+
+  final books = await ref.watch(localContinueReadingProvider.future);
+  final book = books.firstOrNull;
+  final lastRead = book?.lastRead;
+  if (book != null &&
+      lastRead != null &&
+      (last == null || lastRead.isAfter(last.at))) {
+    last = (
+      seriesId: book.readerId,
+      chapterId: book.readerId,
+      title: book.title,
+      format: book.format,
+      at: lastRead,
+    );
+  }
+
+  return last;
 }
 
 /// Watch continue point for [seriesId].

@@ -546,10 +546,14 @@ class ReaderRoute extends GoRouteData with $ReaderRoute {
   final int chapterId;
   final int? readingListId;
 
+  /// Starts reading aloud once the reader is open.
+  final bool readAloud;
+
   const ReaderRoute({
     required this.seriesId,
     required this.chapterId,
     required this.readingListId,
+    this.readAloud = false,
   });
 
   @override
@@ -561,6 +565,7 @@ class ReaderRoute extends GoRouteData with $ReaderRoute {
         seriesId: seriesId,
         chapterId: chapterId,
         readingListId: readingListId,
+        readAloud: readAloud,
       ),
     );
   }

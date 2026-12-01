@@ -265,6 +265,24 @@ class ReaderDao extends DatabaseAccessor<AppDatabase> with _$ReaderDaoMixin {
     };
   }
 
+  /// Watch the series and time of the most recently read progress entry.
+  Stream<(int, DateTime)?> watchLastRead() {
+    final q = selectOnly(readingProgress)
+      ..addColumns([readingProgress.seriesId, readingProgress.lastModified])
+      ..where(readingProgress.pagesRead.isBiggerThanValue(0))
+      ..orderBy([OrderingTerm.desc(readingProgress.lastModified)])
+      ..limit(1);
+
+    return q.watchSingleOrNull().map(
+      (row) => row == null
+          ? null
+          : (
+              row.read(readingProgress.seriesId)!,
+              row.read(readingProgress.lastModified)!,
+            ),
+    );
+  }
+
   /// Upsert progress entry. Returns the inserted or updated entry
   Future<ReadingProgressData> upsertProgress(
     ReadingProgressCompanion entry,

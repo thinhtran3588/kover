@@ -19,12 +19,14 @@ class ReaderPage extends HookConsumerWidget {
   final int seriesId;
   final int chapterId;
   final int? readingListId;
+  final bool readAloud;
 
   const ReaderPage({
     super.key,
     required this.seriesId,
     required this.chapterId,
     required this.readingListId,
+    this.readAloud = false,
   });
 
   @override
@@ -63,6 +65,7 @@ class ReaderPage extends HookConsumerWidget {
                 seriesId: data.series.id,
                 chapterId: data.chapter.id,
                 readingListId: data.readingListId,
+                readAloud: readAloud,
               ),
               .pdf => PdfReader(
                 seriesId: data.series.id,

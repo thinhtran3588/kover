@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:kover/generated/l10n/app_localizations.dart';
 import 'package:kover/models/enums/local_book_source.dart';
@@ -14,6 +16,7 @@ import 'package:kover/riverpod/providers/settings/credentials.dart';
 import 'package:kover/riverpod/providers/settings/general_settings.dart';
 import 'package:kover/utils/constants/kover_icons.dart';
 import 'package:kover/utils/constants/layout_constants.dart';
+import 'package:kover/widgets/cards/resume_reading_button.dart';
 import 'package:kover/widgets/actions_app_bar/search_button.dart';
 import 'package:kover/widgets/actions_app_bar/sync_button.dart';
 import 'package:kover/widgets/list_page/series_view_actions.dart';
@@ -63,6 +66,20 @@ class LibraryPage extends ConsumerWidget {
           ),
         ],
         actions: [const SearchButton(), if (loggedIn) const SyncButton()],
+        // Lifted above the floating navigation bar.
+        floatingActionButton: Padding(
+          padding: EdgeInsets.only(
+            // Only the floating bar's height: the Scaffold already keeps
+            // the button clear of the system inset, and the side rail adds
+            // nothing at the bottom.
+            bottom: math.max(
+              0,
+              MediaQuery.paddingOf(context).bottom -
+                  MediaQuery.viewPaddingOf(context).bottom,
+            ),
+          ),
+          child: const ResumeReadingButton(),
+        ),
         savedSource: settings.librarySource,
         onSourceChanged: (value) =>
             ref.read(generalSettingsProvider.notifier).setLibrarySource(value),

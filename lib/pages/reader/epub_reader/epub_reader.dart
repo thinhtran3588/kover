@@ -16,6 +16,7 @@ import 'package:kover/riverpod/providers/reader.dart';
 import 'package:kover/riverpod/providers/reader/epub_reader.dart';
 import 'package:kover/riverpod/providers/router.dart';
 import 'package:kover/riverpod/providers/settings/epub_reader_settings.dart';
+import 'package:kover/riverpod/providers/tts/tts_audio_handler.dart';
 import 'package:kover/riverpod/providers/tts/tts_player.dart';
 import 'package:kover/utils/constants/layout_constants.dart';
 import 'package:kover/utils/logging.dart';
@@ -27,12 +28,14 @@ class EpubReader extends HookConsumerWidget {
   final int seriesId;
   final int chapterId;
   final int? readingListId;
+  final bool readAloud;
 
   const EpubReader({
     super.key,
     required this.seriesId,
     required this.chapterId,
     required this.readingListId,
+    this.readAloud = false,
   });
 
   @override
@@ -55,10 +58,13 @@ class EpubReader extends HookConsumerWidget {
 
     final player = ref.read(ttsPlayerProvider.notifier);
 
-    // A reader opened by the end of the previous chapter carries on reading.
+    // A reader opened by the end of the previous chapter carries on reading, as
+    // does one opened to read aloud.
     useEffect(() {
-      if (ref.read(ttsPlayerProvider).pendingAutoStart) {
+      if (ref.read(ttsPlayerProvider).pendingAutoStart || readAloud) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
+          // The media session depends on the audio handler.
+          ref.read(ttsAudioHandlerProvider.future).ignore();
           player.start(
             seriesId: seriesId,
             chapterId: chapterId,

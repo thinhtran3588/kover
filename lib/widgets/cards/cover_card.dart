@@ -24,7 +24,7 @@ class CoverCard extends ConsumerWidget {
     this.title,
     this.icon,
     this.actionLabel,
-    this.actionIcon = const Icon(KoverIcons.read),
+    this.actionIcon = const Icon(KoverIcons.book),
     this.actionDisabledIcon = const Icon(KoverIcons.noConnection),
     this.actionDisabled = true,
     required this.coverImage,
@@ -79,17 +79,25 @@ class CoverCard extends ConsumerWidget {
                                   ).colorScheme.surfaceContainer,
                                   borderRadius: BorderRadius.circular(50),
                                 ),
-                                child: FilledButton.icon(
+                                child: IconButton.filled(
                                   icon: actionDisabledIcon,
-                                  label: FittedBox(
-                                    child: Text(effectiveLabel),
-                                  ),
+                                  tooltip: effectiveLabel,
                                   onPressed: null,
                                 ),
                               )
-                            : FilledButton.icon(
+                            : IconButton.filled(
+                                // Spelled out: the default foreground blends
+                                // into the primary fill.
+                                style: IconButton.styleFrom(
+                                  backgroundColor: Theme.of(
+                                    context,
+                                  ).colorScheme.primary,
+                                  foregroundColor: Theme.of(
+                                    context,
+                                  ).colorScheme.onPrimary,
+                                ),
                                 icon: actionIcon,
-                                label: FittedBox(child: Text(effectiveLabel)),
+                                tooltip: effectiveLabel,
                                 onPressed: onActionTap,
                               ),
                       ),
