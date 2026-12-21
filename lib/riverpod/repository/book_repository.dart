@@ -28,6 +28,10 @@ class BookRepository {
   final AppDatabase _db;
   final BookSyncOperations _client;
 
+  /// Chapters whose TOC failed to load during this session. They are skipped
+  /// by [fetchMissingChaptersTocs] until the app restarts.
+  final Set<int> _failedTocChapterIds = {};
+
   BookRepository(this._db, this._client);
 
   /// Watch TOC for [chapterId]
@@ -126,17 +130,42 @@ class BookRepository {
   }
 
   /// Fetch the table of contents for all chapters that are missing it.
+  ///
+  /// A chapter whose TOC the server can't build (for example an EPUB with a
+  /// broken NCX) is logged, skipped and not retried again this session, so
+  /// one bad book doesn't stop the TOC sync for every other book.
   Future<void> fetchMissingChaptersTocs() async {
-    final chapters = await _db.bookDao.getMissingTocChapterIds();
+    final chapters = (await _db.bookDao.getMissingTocChapterIds()).where(
+      (id) => !_failedTocChapterIds.contains(id),
+    );
 
     await chunkedFetch(
       items: chapters,
-      fetchCallback: (id) => _client.getBookChapters(id),
+      fetchCallback: _fetchTocOrSkip,
       upsertCallback: (batch) async {
         final flat = batch.expand((e) => e).toList();
+        if (flat.isEmpty) return;
         return _db.bookDao.upsertTocBatch(flat);
       },
     );
+  }
+
+  Future<Iterable<BookChaptersTableCompanion>> _fetchTocOrSkip(
+    int chapterId,
+  ) async {
+    try {
+      return await _client.getBookChapters(chapterId);
+    } catch (e) {
+      _failedTocChapterIds.add(chapterId);
+      log.warning(
+        'skipping chapter TOC that failed to load',
+        attributes: {
+          'chapter_id': chapterId,
+          'error': e.toString(),
+        },
+      );
+      return const [];
+    }
   }
 
   static List<BookChapterModel> _buildTree(
