@@ -1,13 +1,8 @@
 name: Build & Deploy
 
+# Run by hand from the Actions tab once the store, signing and Sentry secrets
+# are set on this repository. Pushes to main no longer deploy by themselves.
 on:
-  push:
-    branches:
-      - main
-    paths-ignore:
-      - "README.md"
-      - "LICENSE"
-      - ".github/**/*"
   workflow_dispatch:
 
 jobs:
