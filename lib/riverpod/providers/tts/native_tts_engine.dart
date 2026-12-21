@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:collection/collection.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:kover/riverpod/providers/tts/tts_engine.dart';
@@ -49,15 +50,12 @@ class NativeTtsEngine implements TtsEngine {
     }
 
     if (utterance.voiceName != null && utterance.voiceLocale != null) {
-      await _tts.setVoice({
-        'name': utterance.voiceName!,
-        'locale': utterance.voiceLocale!,
-      });
+      await _setVoice(utterance.voiceName!, utterance.voiceLocale!);
     } else if (utterance.language case final language?) {
       // The default voice follows the device language, not the book's.
       final voice = await _voiceFor(language);
       if (voice != null) {
-        await _tts.setVoice({'name': voice.name, 'locale': voice.locale});
+        await _setVoice(voice.name, voice.locale);
       }
     }
     await _tts.setSpeechRate(_platformRate(utterance.rate));
@@ -121,6 +119,19 @@ class NativeTtsEngine implements TtsEngine {
     bytes.setAll(36, 'data'.codeUnits);
     header.setUint32(40, dataSize, Endian.little);
     return bytes;
+  }
+
+  /// Picks a voice, keeping the engine's current voice when the platform
+  /// can't set it, so reading aloud goes on instead of failing.
+  Future<void> _setVoice(String name, String locale) async {
+    try {
+      await _tts.setVoice({'name': name, 'locale': locale});
+    } on PlatformException catch (e) {
+      log.warning(
+        'could not set tts voice, using the current one',
+        attributes: {'voice': name, 'locale': locale, 'error': e.toString()},
+      );
+    }
   }
 
   Future<TtsVoice?> _voiceFor(String language) async {

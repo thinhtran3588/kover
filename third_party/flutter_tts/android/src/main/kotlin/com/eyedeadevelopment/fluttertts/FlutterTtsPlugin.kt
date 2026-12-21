@@ -482,7 +482,7 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
         val locale: Locale = Locale.forLanguageTag(language!!)
         if (isLanguageAvailable(locale)) {
             var voiceToCheck: Voice? = null
-            for (v in tts!!.voices) {
+            for (v in tts?.voices.orEmpty()) {
                 if (v.locale == locale && !v.isNetworkConnectionRequired) {
                     voiceToCheck = v
                     break
@@ -514,7 +514,14 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
     }
 
     private fun setVoice(voice: HashMap<String?, String>, result: Result) {
-        for (ttsVoice in tts!!.voices) {
+        // Some engines return null voices (e.g. before they finish binding).
+        val voices = tts?.voices
+        if (voices == null) {
+            Log.d(tag, "setVoice: engine returned no voices")
+            result.success(0)
+            return
+        }
+        for (ttsVoice in voices) {
             if (ttsVoice.name == voice["name"] && ttsVoice.locale
                     .toLanguageTag() == voice["locale"]
             ) {
