@@ -12,6 +12,7 @@ import 'package:kover/riverpod/providers/reader.dart';
 import 'package:kover/riverpod/providers/settings/credentials.dart';
 import 'package:kover/riverpod/providers/settings/general_settings.dart';
 import 'package:kover/riverpod/providers/theme.dart' hide Theme;
+import 'package:kover/riverpod/providers/tts/tts_engine.dart';
 import 'package:kover/utils/constants/kover_icons.dart';
 import 'package:kover/widgets/actions_app_bar/search_button.dart';
 import 'package:kover/widgets/details/filter_input_field.dart';
@@ -140,7 +141,11 @@ void main() {
     );
 
     expect(find.byTooltip('Continue Reading: Dune'), findsOneWidget);
-    expect(find.byTooltip('Read aloud'), findsOneWidget);
+    // Read aloud has no engine on Linux, where CI runs the tests.
+    expect(
+      find.byTooltip('Read aloud'),
+      ttsSupported ? findsOneWidget : findsNothing,
+    );
   });
 
   testWidgets('offers no read aloud shortcut for a PDF', (tester) async {
